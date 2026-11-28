@@ -3,11 +3,8 @@ import { format, addMonths, isSameDay, isBefore, isWithinInterval } from 'date-f
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { ptBR } from 'date-fns/locale';
 import { useRef, useState } from 'react';
-import closeModal from '../utils/closeModal';
 
 export default function useDateRangePicker({ onClickX }) {
-    closeModal(onClickX)
-
     const [dataAtual, setDataAtual] = useState(new Date())
 
     const [dataInicio, setDataInicio] = useState(null)

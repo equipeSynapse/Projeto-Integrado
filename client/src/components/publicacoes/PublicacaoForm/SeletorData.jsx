@@ -4,7 +4,7 @@ import { addMonths, format, isBefore, isSameDay, startOfDay } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { ptBR } from "date-fns/locale"
 
-export default function SeletorData({ valor, onSelecionar }) {
+export default function SeletorData({ valor, onSelecionar, onFechar }) {
     const [mes, setMes] = useState(valor || new Date())
     const dias = gerarMatrizDias(mes)
     const hoje = startOfDay(new Date())

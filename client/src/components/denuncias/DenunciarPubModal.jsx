@@ -118,7 +118,7 @@ export default function DenunciarPubModal({ pubId, onClickX }) {
 
             <div className="flex justify-between items-center mt-[32px]">
                 <Button onClick={onClickX}> Cancelar </Button>
-                <Button variant="cta" onClick={handleEnviar} disabled={enviando}
+                <Button variant="cta" onClick={handleEnviar} disabled={enviando} aria-disabled={!motivo || undefined}
                     className={!(motivo || enviando) ? "!bg-disabled" : ""}>
                     {enviando ? "Enviando..." : "Enviar denúncia"}
                 </Button>

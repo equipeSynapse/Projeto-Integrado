@@ -21,6 +21,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
 
     const [busca, setBusca] = useState("");
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+    const botaoCalendarioRef = useRef(null);
     const { dataInicio, setDataInicio, dataFim, setDataFim, ComponenteDate } = useDateRangePicker({ onClickX: () => { setIsCalendarOpen(false) } });
     const [dataInicioTexto, setDataInicioTexto] = useState("");
     const [dataFimTexto, setDataFimTexto] = useState("");
@@ -28,6 +29,18 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isMinhasDenunciasOpen, setIsMinhasDenunciasOpen] = useState(false);
     const [abaMinhasDenuncias, setAbaMinhasDenuncias] = useState("Em análise");
+
+    // Esc fecha o calendário do período e devolve o foco ao botão que o abriu
+    useEffect(() => {
+        if (!isCalendarOpen) return;
+        const fecharComEsc = (e) => {
+            if (e.key !== "Escape") return;
+            setIsCalendarOpen(false);
+            botaoCalendarioRef.current?.focus();
+        };
+        window.addEventListener("keydown", fecharComEsc);
+        return () => window.removeEventListener("keydown", fecharComEsc);
+    }, [isCalendarOpen]);
 
     useEffect(() => {
         if (isUserLoggedIn()) {
@@ -106,7 +119,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                                         onBlur={() => setDataFimTexto(null)}
                                     />
                                 </div>
-                                <button onClick={() => { setIsCalendarOpen(!isCalendarOpen) }} aria-expanded={isCalendarOpen} aria-haspopup="dialog" aria-label="Escolher o período no calendário" className="p-[3px] -m-[3px]"> <Calendar aria-hidden="true" className="stroke-principal size-[18px]" /> </button>
+                                <button ref={botaoCalendarioRef} onClick={() => { setIsCalendarOpen(!isCalendarOpen) }} aria-expanded={isCalendarOpen} aria-haspopup="dialog" aria-label="Escolher o período no calendário" className="p-[3px] -m-[3px]"> <Calendar aria-hidden="true" className="stroke-principal size-[18px]" /> </button>
                             </div>
 
                             {isCalendarOpen && <div className="absolute z-2 left-[480px] top-[90px]"> {ComponenteDate} </div>}

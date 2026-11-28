@@ -106,9 +106,9 @@ export default function CriarConta({onClickX, onClickEntrar, onClickLoginBtn}) {
       <div
         className="content-stretch flex flex-col gap-[14px] items-center not-italic text-center mt-[32px]"
       >
-        <p className="font-bricolage font-semibold leading-none min-w-full relative shrink-0 text-[32px] text-black w-[min-content]">
+        <h2 className="font-bricolage font-semibold leading-none min-w-full relative shrink-0 text-[32px] text-black w-[min-content]">
           Crie sua conta
-        </p>
+        </h2>
         <div className="flex flex-col font-poppins font-normal justify-center leading-[0] relative shrink-0 text-[#3c4043] text-[16px] w-[462px]">
           <p className="leading-[1.5]">
             Cadastre-se para publicar e acompanhar informações no Mural Colaborativo SMD.
@@ -263,6 +263,7 @@ export default function CriarConta({onClickX, onClickEntrar, onClickLoginBtn}) {
 
           <button
             type="submit"
+            aria-disabled={!isStep1Valid || undefined}
             className="absolute content-stretch cursor-pointer flex flex-col h-[48px] items-center justify-center left-[31px] right-[31px] rounded-[8px] top-[594px]"
             style={
               isStep1Valid

@@ -115,7 +115,7 @@ export default function NotificacoesModal({ onClose, onAbrirMinhasDenuncias }) {
                     )
                     :
                     (<div className="w-full h-full flex flex-col justify-center items-center gap-[12px]">
-                        <img src={error404}/>
+                        <img src={error404} alt=""/>
                         <span className="font-medium text-[24px] text-[#909090] w-[50%] text-center"> Nenhuma notificação encontrada </span>
                     </div>)
                 }

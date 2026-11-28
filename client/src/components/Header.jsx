@@ -1,5 +1,5 @@
 import Button from "./Button";
-import { Bell, Calendar, Flag, Home, LogOut, Megaphone, User } from "lucide-react";
+import { Bell, Calendar, Flag, Home, LogOut, Megaphone, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import isUserLoggedIn from "../utils/auth";
 import { useLocation, useNavigate, Link } from "react-router-dom";
@@ -24,6 +24,12 @@ export default function useHeader({ className, showSearch, children, onClickEntr
     const { dataInicio, setDataInicio, dataFim, setDataFim, ComponenteDate } = useDateRangePicker({ onClickX: () => { setIsCalendarOpen(false) } });
     const [dataInicioTexto, setDataInicioTexto] = useState("");
     const [dataFimTexto, setDataFimTexto] = useState("");
+    const limparPeriodo = () => {
+        setDataInicio(null);
+        setDataFim(null);
+        setDataInicioTexto("");
+        setDataFimTexto("");
+    };
 
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isMinhasDenunciasOpen, setIsMinhasDenunciasOpen] = useState(false);
@@ -103,7 +109,15 @@ export default function useHeader({ className, showSearch, children, onClickEntr
                                         onBlur={() => setDataFimTexto(null)}
                                     />
                                 </div>
-                                <button onClick={() => { setIsCalendarOpen(!isCalendarOpen) }} aria-expanded={isCalendarOpen}> <Calendar className="stroke-principal size-[18px]" /> </button>
+                                {(dataInicio || dataFim || dataInicioTexto || dataFimTexto) && (
+                                    <button type="button" onClick={limparPeriodo} aria-label="Limpar período selecionado" title="Limpar período selecionado" className="flex items-center justify-center rounded-full p-[4px] hover:bg-[#e8e4eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal">
+                                        <X aria-hidden="true" focusable="false" className="stroke-principal size-[18px]"/>
+                                    </button>
+                                )}
+
+                                <button type="button" onClick={() => setIsCalendarOpen(!isCalendarOpen)} aria-label="Abrir calendário para selecionar período"  aria-expanded={isCalendarOpen} className="flex items-center justify-center">
+                                    <Calendar aria-hidden="true" focusable="false" className="stroke-principal size-[18px]"/>
+                                </button>
                             </div>
 
                             {isCalendarOpen && <div className="absolute z-2 left-[480px] top-[90px]"> {ComponenteDate} </div>}

@@ -49,7 +49,7 @@ export default function HomePage() {
 
     const categorias = ['Avisos Administrativos', 'Bolsas', 'Estágios', 'Eventos', 'Comunidade', 'Divulgação']
     const categoriasImgs = [
-        { var: digitalMarket, style: "relative top-[8px] right-[36px]" },
+        { var: digitalMarket, style: "relative top-[8px] right-[24px]" },
         { var: BusinessDeal, style: "relative top-[19px] left-[20px]" },
         { var: WomanFinding, style: "relative top-[16px] left-[8px]" },
         { var: BusinessIdea, style: "relative top-[12px] left-[32px]" },
@@ -133,7 +133,7 @@ export default function HomePage() {
                                 <CategoriaCard
                                     key={c}
                                     texto={c}
-                                    imagem={<img src={categoriasImgs[i]?.var} alt="" aria-hidden="true" className={categoriasImgs[i]?.style} />}
+                                    imagem={<img src={categoriasImgs[i]?.var} alt="Imagem representativa" aria-hidden="true" className={`${categoriasImgs[i]?.style} max-md:!relative max-md:!top-0 max-md:!right-auto max-md:!bottom-auto max-md:!left-auto max-md:w-[100px] max-md:h-[76px] max-md:object-contain`}/>}
                                     onClick={() => {
                                         if (categoriasSelecionadas.includes(c)) setCategoriasSelecionadas((prev) => prev.filter((item) => item != c))
                                         else setCategoriasSelecionadas((prev) => [...prev, c])

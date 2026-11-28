@@ -4,8 +4,16 @@ import { SITUACOES } from "./formatos";
 
 const OPCOES = ["PENDENTE", "APROVADA", "REJEITADA"];
 
-// Mesmo visual do seletor de categorias da criação de publicação, mas com uma opção só:
-// sem nada escolhido mostra "Todas as opções"; o X limpa o filtro.
+/**
+ * Para que serve: o filtro "Filtrar por situação" da lista. Tem o mesmo visual do seletor de
+ *   categorias da criação de publicação, mas escolhe uma opção só. Sem nada escolhido mostra
+ *   "Todas as opções"; o X limpa o filtro. Pelo teclado: seta para baixo abre e anda pelas
+ *   opções, Enter escolhe e Esc fecha.
+ * Recebe: valor - situação escolhida ("PENDENTE", "APROVADA", "REJEITADA" ou null);
+ *   onChange(novoValor) - chamada ao escolher ou limpar (null = todas).
+ * Devolve: o rótulo, o campo e a lista de opções (quando aberta).
+ * Ligações: usado em pages/denuncias/denuncias.jsx; textos das opções vêm de formatos.js.
+ */
 export default function FiltroSituacao({ valor, onChange }) {
     const [aberto, setAberto] = useState(false);
     const idRotulo = useId();

@@ -2,8 +2,14 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useId, useState } from "react";
 import { formatarDataHora, numeroNaLista } from "./formatos";
 
-// Denúncias sem descrição e com o mesmo motivo viram um grupo só; as com descrição ficam sozinhas.
-// Os números (#001, #002...) seguem a ordem em que as denúncias foram feitas.
+/**
+ * Para que serve: organiza as denúncias de uma publicação para mostrar na tela.
+ *   Denúncias sem descrição e com o mesmo motivo viram um grupo só; as com descrição ficam sozinhas.
+ *   Os números (#001, #002...) seguem a ordem em que as denúncias foram feitas.
+ * Recebe: denuncias - lista de { id, motivo, descricao, criada_em }.
+ * Devolve: lista de itens { tipo: "unica", denuncia } ou { tipo: "grupo", motivo, denuncias }.
+ * Ligações: usada só por DenunciasRelacionadas, logo abaixo.
+ */
 function agrupar(denuncias) {
     const numeradas = [...denuncias]
         .sort((a, b) => new Date(a.criada_em) - new Date(b.criada_em))
@@ -29,6 +35,8 @@ function agrupar(denuncias) {
     return itens.map((item) => item.tipo === "grupo" && item.denuncias.length === 1 ? { tipo: "unica", denuncia: item.denuncias[0] } : item);
 }
 
+// Cartão de uma denúncia sozinha. Recebe a denúncia já numerada (por agrupar) e devolve um <li>
+// com número, data, motivo e a descrição escrita pela pessoa.
 function CartaoDenuncia({ denuncia }) {
     return (
         <li className="border border-[#e5e5e5] rounded-[8px] p-[16px] flex flex-col gap-[14px] bg-white">
@@ -44,6 +52,9 @@ function CartaoDenuncia({ denuncia }) {
     );
 }
 
+// Cartão de um grupo (mesmo motivo, sem descrição): mostra os números, a data mais recente e a
+// quantidade. Ao clicar, abre embaixo, um pouco mais à direita, cada denúncia com a própria data.
+// Recebe o grupo montado por agrupar e devolve um <li>.
 function GrupoDeDenuncias({ grupo }) {
     const [aberto, setAberto] = useState(false);
     const idLista = useId();
@@ -86,6 +97,12 @@ function GrupoDeDenuncias({ grupo }) {
     );
 }
 
+/**
+ * Para que serve: a seção "Denúncia(s) relacionada(s) (03)" do detalhe de uma publicação pendente.
+ * Recebe: denuncias - as denúncias da publicação (vêm do item da lista da API).
+ * Devolve: a seção com o título e os cartões (sozinhos ou agrupados).
+ * Ligações: usada em DetalheDenuncia.jsx; usa formatos.js para datas e números.
+ */
 export default function DenunciasRelacionadas({ denuncias }) {
     const itens = agrupar(denuncias);
 

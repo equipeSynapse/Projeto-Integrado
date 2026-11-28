@@ -1,6 +1,12 @@
 import api from "../api";
 
-// status: "APROVADA" (acolher) ou "REJEITADA" (rejeitar); resposta: motivo da decisão
+/**
+ * Para que serve: envia o parecer do CA sobre as denúncias pendentes de uma publicação.
+ * Recebe: publicacaoId; status - "APROVADA" (acolher) ou "REJEITADA" (rejeitar); resposta - o
+ *   motivo da decisão.
+ * Devolve: a resposta da API ({ mensagem, qtd_denuncias }). Em erro, repassa o erro para quem chamou.
+ * Ligações: usado em components/denuncias/analise/ParecerAnalise.jsx.
+ */
 export async function decidirDenuncias(publicacaoId, status, resposta) {
     try {
         const token = localStorage.getItem("token");

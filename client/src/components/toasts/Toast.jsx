@@ -1,7 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { CircleCheck, X } from "lucide-react"
 
-// comIcone e fechavel são opcionais: os toasts que já existiam continuam iguais
+/**
+ * Para que serve: aviso no canto da tela que some sozinho em 5 segundos. O leitor de tela anuncia o texto.
+ * Recebe: titulo e mensagem; onClose() - chamada quando some ou é fechado; comIcone e fechavel -
+ *   opcionais, mostram o ícone de check e o X (usados só no "Análise concluída!", para os
+ *   outros toasts continuarem iguais).
+ * Devolve: o aviso com a barra de tempo.
+ * Ligações: usado na home, no PubliCard e em pages/denuncias/denuncias.jsx.
+ */
 export default function Toast({titulo, mensagem, onClose, comIcone = false, fechavel = false}){
     const onCloseRef = useRef(onClose)
     useLayoutEffect(() => { onCloseRef.current = onClose })

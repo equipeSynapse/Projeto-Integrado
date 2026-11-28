@@ -155,6 +155,22 @@ export const excluirDenuncia = async (req, res) => {
 // (publicacao_id vira null, mas publicacao_ref guarda o id original)
 const CHAVE_PUBLICACAO = "COALESCE(d.publicacao_id, d.publicacao_ref, d.id)";
 
+/**
+ * Para que serve: monta a lista da tela "Análise de denúncias" do CA. Junta as denúncias da mesma
+ *   publicação num cartão só e separa cada rodada de análise (as pendentes ficam num cartão e cada
+ *   decisão já tomada fica em outro, como histórico).
+ * Recebe: nada além do usuário logado (a rota só deixa o moderador chegar aqui).
+ * Devolve: { publicacoes: [...] }, uma entrada por cartão, com:
+ *   - chave: identifica o cartão (publicação + rodada); publicacao_id: usado para registrar a decisão
+ *   - titulo, autor, publicacao_criada_em: vêm da publicação ou, se ela já foi apagada, da cópia
+ *     salva na denúncia
+ *   - status (PENDENTE, APROVADA ou REJEITADA), qtd_denuncias, ultima_denuncia
+ *   - resposta e analisada_em: motivo e data da decisão (nulos enquanto pendente)
+ *   - publicacao: conteúdo completo para mostrar ao lado (null se foi acolhida e apagada)
+ *   - denuncias: cada denúncia com motivo, descrição e data
+ * Ligações: rota GET /api/denuncias/publicacoes (denunciasRoutes.js); usada pelo front em
+ *   services/denuncias/obterDenunciasPorPublicacao.js e pela página pages/denuncias/denuncias.jsx.
+ */
 export const listarDenunciasPorPublicacao = async (req, res) => {
     try {
         const { rows } = await pool.query(
@@ -245,6 +261,21 @@ export const listarDenunciasPorPublicacao = async (req, res) => {
     }
 }
 
+/**
+ * Para que serve: registra o parecer do CA sobre todas as denúncias pendentes de uma publicação.
+ *   - Acolher (APROVADA): apaga a publicação, a imagem e o PDF, e avisa o autor.
+ *   - Rejeitar (REJEITADA): a publicação continua no mural e cada pessoa que denunciou é avisada.
+ *   Antes de apagar, copia autor, data e id da publicação para as denúncias, para o histórico
+ *   continuar completo depois.
+ * Recebe: req.params.publicacaoId (o publicacao_id do cartão) e no corpo { status, resposta },
+ *   em que resposta é o motivo da decisão (obrigatório).
+ * Devolve: 200 { mensagem, qtd_denuncias }; 400 se a decisão ou o motivo forem inválidos;
+ *   404 se não houver denúncia pendente para essa publicação; 500 em erro (nada é gravado,
+ *   porque tudo roda numa transação).
+ * Ligações: rota PATCH /api/denuncias/publicacoes/:publicacaoId/decisao; chamada pelo front em
+ *   services/denuncias/decidirDenuncias.js (componente ParecerAnalise). Cria as notificações
+ *   STATUS_DENUNCIA e PUBLICACAO_REMOVIDA lidas por obterNotificacoes (notificacoesControllers.js).
+ */
 export const decidirDenunciasDaPublicacao = async (req, res) => {
     const { publicacaoId } = req.params;
     const status = req.body?.status?.toUpperCase?.();

@@ -6,6 +6,14 @@ import DenunciaBlock from "./DenunciaBlock";
 import { excluirDenuncia } from "../../services/denuncias/excluirDenuncia";
 import error404 from "../../assets/illustrations/404 error.png"
 
+/**
+ * Para que serve: o modal "Minhas Denúncias", com as denúncias que o usuário fez, nas abas
+ *   "Em análise" e "Concluídas" (nas concluídas aparece o resultado e o motivo da decisão).
+ * Recebe: onClose() - fecha o modal; abaInicial - aba que abre selecionada (a notificação de
+ *   resultado abre em "Concluídas").
+ * Devolve: o modal com a lista de DenunciaBlock.
+ * Ligações: aberto pelo menu da conta e pela notificação de resultado, ambos no Header.jsx.
+ */
 export default function MinhasDenuncias({ onClose, abaInicial = "Em análise" }) {
     const [tabAtual, setTabAtual] = useState(abaInicial);
     const [denuncias, setDenuncias] = useState([])

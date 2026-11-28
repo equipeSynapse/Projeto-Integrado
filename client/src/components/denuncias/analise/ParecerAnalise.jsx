@@ -9,7 +9,15 @@ const DECISOES = [
     { valor: "REJEITADA", rotulo: "Rejeitar denúncia(s)" },
 ];
 
-// Parecer obrigatório: escolhe acolher ou rejeitar e só então o campo do motivo é liberado
+/**
+ * Para que serve: o bloco "Parecer de análise" de uma publicação pendente. O CA escolhe acolher ou
+ *   rejeitar (só então o campo do motivo é liberado), escreve o motivo, que é obrigatório, e confirma.
+ * Recebe: publicacaoId - publicacao_id do cartão; onDecidido(decisao) - chamada depois que a
+ *   decisão foi gravada (a página recarrega a lista e mostra o toast).
+ * Devolve: a seção com os rádios, o campo do motivo, os avisos de erro e o botão "Confirmar decisão".
+ * Ligações: envia a decisão por services/denuncias/decidirDenuncias.js (rota PATCH
+ *   /api/denuncias/publicacoes/:id/decisao); usa Button e Radio, que já existiam no projeto.
+ */
 export default function ParecerAnalise({ publicacaoId, onDecidido }) {
     const [decisao, setDecisao] = useState(null);
     const [motivo, setMotivo] = useState("");
@@ -20,6 +28,8 @@ export default function ParecerAnalise({ publicacaoId, onDecidido }) {
     const motivoRef = useRef(null);
     const id = useId();
 
+    // Confere se há decisão e motivo (senão mostra o erro e leva o foco ao campo), envia para a API
+    // e avisa a página. Se a API recusar, mostra a mensagem dela.
     async function confirmar() {
         if (enviando) return;
         setErroServidor("");
@@ -95,6 +105,8 @@ export default function ParecerAnalise({ publicacaoId, onDecidido }) {
     );
 }
 
+// Mensagem de erro em vermelho com ícone. Recebe o texto (children) e um id opcional, que o campo
+// usa em aria-describedby. Tem role="alert", então o leitor de tela anuncia assim que aparece.
 function Erro({ id, children }) {
     return (
         <div id={id} role="alert" aria-atomic="true" className="flex gap-[8px] items-center">

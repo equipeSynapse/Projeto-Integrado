@@ -2,7 +2,16 @@ import { forwardRef } from "react";
 import EtiquetaSituacao from "./EtiquetaSituacao";
 import { formatarDataHora, qtdDenuncias } from "./formatos";
 
-// Item da lista "Publicações denunciadas": normal, hover (borda roxa) e selecionado (fundo lilás)
+/**
+ * Para que serve: um cartão da lista "Publicações denunciadas" (título, autor, situação, data da
+ *   última denúncia e quantidade). Tem três visuais: normal, hover (borda roxa) e selecionado
+ *   (fundo lilás).
+ * Recebe: grupo - um item da lista vinda da API (listarDenunciasPorPublicacao);
+ *   selecionado - se é o cartão aberto no detalhe; onSelecionar() - chamada ao clicar;
+ *   ref - repassada ao botão, para a página devolver o foco a ele ao voltar do detalhe.
+ * Devolve: um <button> com o conteúdo do cartão.
+ * Ligações: usado em pages/denuncias/denuncias.jsx; usa EtiquetaSituacao e formatos.js.
+ */
 const CartaoPublicacaoDenunciada = forwardRef(function CartaoPublicacaoDenunciada({ grupo, selecionado, onSelecionar }, ref) {
     const textoSecundario = selecionado ? "text-[#3c4043]" : "text-[#6b6b6b]";
 

@@ -1,6 +1,11 @@
 import api from "../api";
 
-// Denúncias agrupadas por publicação, para a tela de análise do moderador (CA)
+/**
+ * Para que serve: busca na API a lista da tela de análise de denúncias (só funciona para o CA).
+ * Recebe: nada; usa o token salvo no navegador.
+ * Devolve: a lista de cartões (veja listarDenunciasPorPublicacao no denunciasControllers.js do servidor).
+ * Ligações: usado em pages/denuncias/denuncias.jsx.
+ */
 export async function getDenunciasPorPublicacao() {
     try {
         const token = localStorage.getItem("token");

@@ -1,5 +1,11 @@
 import { SITUACOES } from "./formatos";
 
+/**
+ * Para que serve: a etiqueta colorida "Pendente de análise", "Denúncia acolhida" ou "Denúncia rejeitada".
+ * Recebe: status - "PENDENTE", "APROVADA" ou "REJEITADA".
+ * Devolve: um <span> com o texto e as cores da situação.
+ * Ligações: cores e textos vêm de SITUACOES (formatos.js); usada no cartão da lista e no detalhe.
+ */
 export default function EtiquetaSituacao({ status }) {
     const situacao = SITUACOES[status] ?? SITUACOES.PENDENTE;
 

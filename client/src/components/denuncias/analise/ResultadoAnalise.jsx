@@ -1,8 +1,15 @@
 import { ShieldCheck, Trash2 } from "lucide-react";
 import { SITUACOES, formatarData } from "./formatos";
 
-// Mostrado depois da decisão: aviso de publicação removida (acolhida) ou mantida (rejeitada),
-// informações da denúncia e o motivo da decisão
+/**
+ * Para que serve: o que aparece no detalhe depois da decisão: o aviso "Publicação removida"
+ *   (acolhida) ou "Publicação mantida" (rejeitada), as informações da denúncia e o motivo.
+ * Recebe: grupo - item da lista da API já analisado (status APROVADA ou REJEITADA, com autor,
+ *   publicacao_criada_em, qtd_denuncias, analisada_em e resposta).
+ * Devolve: os três blocos de informação.
+ * Ligações: usado em DetalheDenuncia.jsx. Os dados continuam disponíveis mesmo depois que a
+ *   publicação é apagada, porque ficam salvos na própria denúncia.
+ */
 export default function ResultadoAnalise({ grupo }) {
     const acolhida = grupo.status === "APROVADA";
 

@@ -1,5 +1,14 @@
 import { pool } from "../database/db.js";
 
+/**
+ * Para que serve: busca as notificações do usuário logado para o modal de notificações.
+ * Recebe: o usuário logado (req.usuario, preenchido pelo authMiddleware).
+ * Devolve: { notificacoes: [...] }, da mais nova para a mais antiga. Cada uma traz tipo
+ *   (PUBLICACAO_NOVA, STATUS_DENUNCIA ou PUBLICACAO_REMOVIDA), lida, titulo_publicacao (da
+ *   publicação ou, se ela já foi apagada, da denúncia), denuncia_status e denuncia_resposta
+ *   (o motivo da decisão, mostrado ao autor da publicação removida).
+ * Ligações: rota GET /api/notificacoes; exibida no front por components/notificacoes/NotificacaoBlock.jsx.
+ */
 export const obterNotificacoes = async (req, res) => {
     try {
         const email_usuario = req.usuario.email;

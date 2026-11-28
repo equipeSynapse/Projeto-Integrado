@@ -3,8 +3,9 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 // Modais abertos no momento, do mais antigo para o mais recente. Só o do topo responde ao Esc.
 const pilhaDeModais = [];
 
-// Deixa "inerte" (fora do alcance do Tab e do leitor de tela) tudo o que não é o modal:
-// sobe do modal até o <body> e marca os irmãos de cada nível. Devolve a função que desfaz.
+// Deixa "inerte" (fora do alcance do Tab e do leitor de tela) tudo o que não é o modal: sobe do
+// modal até o <body> e marca os irmãos de cada nível. Recebe o elemento do modal e devolve a função
+// que desfaz o bloqueio (chamada quando o modal fecha).
 function isolarModal(modal) {
     const alterados = [];
     let atual = modal;
@@ -22,7 +23,8 @@ function isolarModal(modal) {
     return () => alterados.forEach((el) => { el.inert = false; });
 }
 
-// Garante que o leitor de tela anuncie o modal como diálogo, com o título dele como nome.
+// Recebe o elemento do modal e garante que o leitor de tela o anuncie como diálogo, usando o
+// primeiro título (h1, h2 ou h3) dele como nome, quando o modal ainda não tem nome.
 function anunciarComoDialogo(modal) {
     if (!modal.getAttribute("role")) modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
@@ -36,9 +38,18 @@ function anunciarComoDialogo(modal) {
     }
 }
 
-// Hook dos modais: dá foco ao abrir, fecha com Esc, bloqueia o resto da página enquanto
-// está aberto e devolve o foco ao elemento que abriu o modal quando ele fecha.
-// Exportado como padrão (importado como "closeModal" nos componentes) e também como "useModal".
+/**
+ * Para que serve: hook usado por todos os modais do site. Enquanto o modal está aberto:
+ *   - dá o foco a ele e o anuncia como diálogo;
+ *   - bloqueia o resto da página (Tab e leitor de tela ficam dentro do modal);
+ *   - fecha com Esc, mas só o modal de cima, quando há um sobre o outro;
+ *   - ao fechar, libera a página e devolve o foco ao elemento que abriu o modal.
+ * Recebe: modalRef - ref do elemento do modal (com tabIndex={-1}); closeFunc() - função que fecha.
+ * Devolve: nada (só cuida do comportamento).
+ * Ligações: importado como "closeModal" em LoginForm, CadastroForm, EditProfileForm,
+ *   NotificacoesModal, MinhasDenuncias, PubCreationForm, PubEditForm, ExcluirPubModal e
+ *   DenunciarPubModal. O calendário do header não usa este hook: o Esc dele fica no Header.jsx.
+ */
 export default function useModal(modalRef, closeFunc) {
     // Guarda sempre a versão mais recente da função de fechar, sem refazer o efeito a cada
     // renderização do componente pai (refazer o efeito tirava o foco do campo em edição).

@@ -6,14 +6,14 @@ import { useState } from "react";
 // Notificação do autor: acima disso o texto é cortado e aparece "... mostrar mais" (cabe em 2 linhas)
 const LIMITE_TEXTO = 60;
 
-// "19 nov 2026"
+// Recebe uma data e devolve o texto curto "19 nov 2026" (usado nas notificações de denúncia).
 function formatarDataCurta(data) {
     const partes = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).formatToParts(new Date(data));
     const valor = (tipo) => partes.find((p) => p.type === tipo)?.value ?? "";
     return `${valor("day")} ${valor("month").replace(".", "")} ${valor("year")}`;
 }
 
-// "2 min", "3 h", "4 d"
+// Recebe uma data e devolve há quanto tempo foi: "2 min", "3 h" ou "4 d" (notificações de publicação nova).
 function formatarTempoRelativo(data) {
     const minutos = Math.round((new Date() - new Date(data)) / (1000 * 60));
     if (minutos < 60) return `${minutos} min`;
@@ -21,6 +21,8 @@ function formatarTempoRelativo(data) {
     return `${Math.round(minutos / (60 * 24))} d`;
 }
 
+// Ícone da notificação no formato do Mural. Recebe o tipo e devolve o ícone com a cor certa:
+// sino (publicação nova), bandeira roxa (resultado para quem denunciou) e "i" vermelho (publicação removida).
 function Icone({ tipo }) {
     const estilos = {
         PUBLICACAO_NOVA: { fundo: "#E8E4EB", icone: <Bell aria-hidden="true" className="stroke-principal size-[24px]" /> },
@@ -39,6 +41,21 @@ function Icone({ tipo }) {
     );
 }
 
+/**
+ * Para que serve: um cartão do modal de notificações. São três tipos:
+ *   - PUBLICACAO_NOVA: "Nova publicação, venha ver!"; ao clicar abre a publicação.
+ *   - STATUS_DENUNCIA (para quem denunciou): "Resultado sobre a denúncia da publicação: "título"";
+ *     ao clicar abre Minhas Denúncias na aba Concluídas, onde está o motivo.
+ *   - PUBLICACAO_REMOVIDA (para o autor): "Sua publicação "título" foi removida do Mural SMD
+ *     devido ao seguinte motivo: ...". Só informa; não leva a outro lugar.
+ *   Nas de denúncia, texto maior que LIMITE_TEXTO é cortado com "..." e "mostrar mais".
+ * Recebe: data - a notificação vinda da API (obterNotificacoes); excluida - se foi marcada para
+ *   excluir (mostra "Desfazer"); onAlternar(id) - lixeira e desfazer; onAbrir() - fecha o modal
+ *   de notificações; onAbrirMinhasDenuncias() - abre Minhas Denúncias em Concluídas.
+ * Devolve: o cartão, com a lixeira e a data.
+ * Ligações: usado em NotificacoesModal.jsx, que recebe onAbrirMinhasDenuncias do Header.jsx;
+ *   marca como lida pela API em services/notificacoes/marcarComoLida.js.
+ */
 export default function NotificacaoBlock({ data, excluida, onAlternar, onAbrir, onAbrirMinhasDenuncias }) {
     const navigate = useNavigate();
     const [lida, setLida] = useState(data.lida);
@@ -48,6 +65,7 @@ export default function NotificacaoBlock({ data, excluida, onAlternar, onAbrir, 
     const ehDenuncia = data.tipo === "STATUS_DENUNCIA" || data.tipo === "PUBLICACAO_REMOVIDA";
     const quando = ehDenuncia ? formatarDataCurta(data.gerada_em) : formatarTempoRelativo(data.gerada_em);
 
+    // Marca a notificação como lida na tela e na API (só na primeira vez).
     function marcarLida() {
         if (lida) return;
         setLida(true);

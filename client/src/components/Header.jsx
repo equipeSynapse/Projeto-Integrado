@@ -12,6 +12,17 @@ import mascararData from "../utils/mascararData";
 import { isValid, parse } from "date-fns";
 import validarData from "../utils/validarData";
 
+/**
+ * Para que serve: o cabeçalho do site (logo, busca, período, links Início e Denúncias com o traço
+ *   da página atual, notificações e menu da conta). Também abre os modais de notificações e de
+ *   Minhas Denúncias.
+ * Recebe: showSearch - mostra a busca e o período; searchPlaceholder - texto da busca; className,
+ *   children; onClickEntre e onClickCadastro - botões de quem não está logado.
+ * Devolve: { Header, busca, dataInicio, dataFim } - o JSX do cabeçalho e os valores da busca e do
+ *   período, que cada página usa para filtrar a própria lista.
+ * Ligações: usado na home, na página da publicação, no perfil e em pages/denuncias/denuncias.jsx;
+ *   usa DateRangePicker, NotificacoesModal e MinhasDenuncias.
+ */
 export default function useHeader({ className, showSearch, searchPlaceholder, children, onClickEntre, onClickCadastro }) {
     const navigate = useNavigate();
     const location = useLocation();

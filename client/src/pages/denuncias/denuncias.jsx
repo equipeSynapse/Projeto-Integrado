@@ -11,6 +11,15 @@ import ilustracaoVazia from "../../assets/illustrations/404 error.png";
 // Fim do dia escolhido como "Data final", para incluir as denúncias feitas nesse dia
 const fimDoDia = (data) => { const d = new Date(data); d.setHours(23, 59, 59, 999); return d };
 
+/**
+ * Para que serve: tela "Análise de denúncias", aberta só pelo CA (rota /denuncias, protegida pelo
+ *   AdminRoute). À esquerda fica a lista de publicações denunciadas com o filtro por situação; à
+ *   direita, o detalhe da selecionada, ou o aviso "Selecione uma publicação".
+ * Recebe: nada por props. Usa a busca e o período do header (useHeader) para filtrar a lista.
+ * Devolve: a página inteira, com o toast "Análise concluída!" depois de uma decisão.
+ * Ligações: busca os dados em services/denuncias/obterDenunciasPorPublicacao.js e monta a tela com
+ *   FiltroSituacao, CartaoPublicacaoDenunciada e DetalheDenuncia (components/denuncias/analise).
+ */
 export default function DenunciasPage() {
     // A busca é pelo título ou autor da publicação; o período filtra pela data das denúncias
     const { busca, dataInicio, dataFim, Header } = useHeader({ showSearch: true, searchPlaceholder: "Pesquisar por título ou pessoa" });
@@ -24,6 +33,7 @@ export default function DenunciasPage() {
     const cartoesRef = useRef({});
     const tituloDetalheRef = useRef(null);
 
+    // Busca a lista de novo (usada depois de uma decisão). Devolve a promessa com os dados novos.
     function carregar() {
         return getDenunciasPorPublicacao()
             .then((dados) => { setGrupos(dados); setErroCarregar(false); return dados })
@@ -50,17 +60,21 @@ export default function DenunciasPage() {
     const numeroDe = (chave) => (grupos ?? []).findIndex((g) => g.chave === chave) + 1;
     const selecionada = (grupos ?? []).find((g) => g.chave === selecionadaId);
 
+    // Recebe a chave de um cartão: mostra o detalhe dele e leva o foco para o título do detalhe.
     function selecionar(id) {
         setSelecionadaId(id);
         requestAnimationFrame(() => tituloDetalheRef.current?.focus());
     }
 
+    // Botão "‹" do detalhe: tira a seleção e devolve o foco para o cartão que estava aberto.
     function voltarParaLista() {
         const id = selecionadaId;
         setSelecionadaId(null);
         requestAnimationFrame(() => cartoesRef.current[id]?.focus());
     }
 
+    // Chamada pelo ParecerAnalise depois que a decisão foi gravada: recarrega a lista, continua
+    // mostrando o mesmo cartão (agora como acolhida ou rejeitada) e abre o toast.
     async function aoDecidir() {
         const publicacaoDecidida = selecionada?.publicacao_id;
         const dados = await carregar();

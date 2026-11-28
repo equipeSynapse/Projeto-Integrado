@@ -7,6 +7,8 @@ import ParecerAnalise from "./ParecerAnalise";
 import ResultadoAnalise from "./ResultadoAnalise";
 import { numeroNaLista, qtdDenuncias } from "./formatos";
 
+// Bloco "Publicação denunciada": mostra a publicação inteira, só para leitura (sem menu, sem
+// copiar link e sem contar visualização). Recebe a publicação vinda da API e reusa o PubliCard do feed.
 function PublicacaoDenunciada({ publicacao }) {
     return (
         <section aria-labelledby="titulo-publicacao-denunciada" className="flex flex-col gap-[14px]">
@@ -34,7 +36,18 @@ function PublicacaoDenunciada({ publicacao }) {
 
 const Divisor = () => <hr aria-hidden="true" className="border-[#e5e5e5]" />;
 
-// Painel da direita com a publicação selecionada
+/**
+ * Para que serve: o painel da direita com a publicação selecionada.
+ *   - Pendente: publicação, denúncias relacionadas e o parecer.
+ *   - Acolhida: aviso de remoção, informações e motivo.
+ *   - Rejeitada: aviso de que foi mantida, informações, motivo e a publicação.
+ * Recebe: grupo - item da lista da API; numero - posição na lista ("Publicação #001");
+ *   onVoltar() - botão "‹"; onDecidido(decisao) - repassada ao ParecerAnalise;
+ *   tituloRef - a página usa para pôr o foco no título ao abrir o detalhe.
+ * Devolve: o cabeçalho (voltar, título e situação) e o conteúdo da situação.
+ * Ligações: usado em pages/denuncias/denuncias.jsx; usa PubliCard, DenunciasRelacionadas,
+ *   ParecerAnalise, ResultadoAnalise e EtiquetaSituacao.
+ */
 const DetalheDenuncia = forwardRef(function DetalheDenuncia({ grupo, numero, onVoltar, onDecidido }, tituloRef) {
     const pendente = grupo.status === "PENDENTE";
 

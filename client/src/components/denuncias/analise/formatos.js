@@ -1,3 +1,8 @@
+/**
+ * Para que serve: textos, cores e formatos de data usados pela tela de análise de denúncias.
+ * Recebe/Devolve: cada função recebe um valor (data ou número) e devolve o texto pronto para a tela.
+ * Ligações: usado por todos os componentes de components/denuncias/analise.
+ */
 // Situações de uma publicação denunciada (cores do protótipo, com o texto um pouco mais escuro
 // no verde e no vermelho para ficar legível: contraste mínimo de 4,5:1)
 export const SITUACOES = {

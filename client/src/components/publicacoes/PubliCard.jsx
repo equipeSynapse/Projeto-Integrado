@@ -15,6 +15,15 @@ import Toast from "../toasts/Toast";
 import PublicacaoEditForm from "./PublicacaoForm/PubEditForm";
 import DenunciarPubModal from "../denuncias/DenunciarPubModal";
 
+/**
+ * Para que serve: o cartão de uma publicação, como aparece no feed e na página da publicação.
+ * Recebe: os dados da publicação (id, autor, criadoEm, titulo, descricao, categoria, imagem, link,
+ *   email, telefone, anexo, qtdVisualizacoes, expiracao); variant="completo" mostra tudo aberto;
+ *   somenteLeitura - esconde o menu de ações e o copiar link e não conta visualização (usado na
+ *   análise de denúncias); className - classes extras.
+ * Devolve: o <article> da publicação, com os modais de editar, excluir e denunciar quando abertos.
+ * Ligações: usado em Feed, Destaques, pages/home/publicacao.jsx e DetalheDenuncia.jsx.
+ */
 export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, titulo, descricao, link,
   email, telefone, anexo, qtdVisualizacoes, expiracao, somenteLeitura = false, className = '' }) {
 

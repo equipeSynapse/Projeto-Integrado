@@ -10,6 +10,13 @@ import { excluirNotificacao } from "../../services/notificacoes/excluirNotificac
 import { marcarTodasComoLidas } from "../../services/notificacoes/marcarTodasComoLidas";
 import closeModal from "../../utils/closeModal";
 
+/**
+ * Para que serve: o modal lateral de notificações, com as abas Todas, Lidas e Não lidas.
+ * Recebe: onClose() - fecha o modal; onAbrirMinhasDenuncias() - repassada a cada notificação de
+ *   resultado de denúncia.
+ * Devolve: o modal com a lista de NotificacaoBlock.
+ * Ligações: aberto pelo sino em Header.jsx; usa o hook de modal utils/closeModal.js.
+ */
 export default function NotificacoesModal({ onClose, onAbrirMinhasDenuncias }) {
     const [notificacoes, setNotificacoes] = useState([])
     const modalRef = useRef(null);

@@ -9,8 +9,6 @@ DO $$ BEGIN
     EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
--- Bancos criados por versões antigas deste arquivo têm a categoria "Estágio" (singular).
--- O site usa "Estágios" (como na migration 20261026135239); aqui o valor antigo é renomeado.
 DO $$ BEGIN
     IF EXISTS (SELECT 1 FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typname = 'categoria' AND e.enumlabel = 'Estágio')
        AND NOT EXISTS (SELECT 1 FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typname = 'categoria' AND e.enumlabel = 'Estágios') THEN
@@ -132,7 +130,6 @@ create table if not exists public.notificacoes_usuarios (
 ) TABLESPACE pg_default;
 
 -- Atualizações para bancos que já existiam antes da análise de denúncias
--- (mesmo conteúdo das migrations 20261126124730 e 20261127120000)
 
 alter table public.denuncias add column if not exists resposta text null;
 alter table public.denuncias add column if not exists analisada_em timestamp without time zone null;

@@ -154,18 +154,16 @@ export default function useHeader({ className, showSearch, children, onClickEntr
                                         onClick={() => navigate("/perfil")}
                                         className="p-[16px] w-full text-left flex items-center gap-[12px] hover:bg-[rgba(60,64,67,0.06)]"
                                     >
-                                        <User className="stroke-[#6B6B6B] size-[16px]" />
-                                        <span className="text-[#6B6B6B]"> Minha Conta </span>
+                                        <User className="stroke-[#363A3E] size-[16px]" />
+                                        <span className="text-[#363A3E]"> Minha Conta </span>
                                     </Link>
-
-                                    <div className="w-full flex justify-center"> <hr aria-hidden="true" className="border border-[#e5e5e5] w-[84%]" /> </div>
 
                                     <button
                                         onClick={() => setIsMinhasDenunciasOpen(true)}
                                         className="p-[16px] w-full text-left flex items-center gap-[12px] hover:bg-[rgba(60,64,67,0.06)]"
                                     >
-                                        <Megaphone className="stroke-[#6B6B6B] size-[16px]" />
-                                        <span className="text-[#6B6B6B]"> Minhas Denúncias </span> </button>
+                                        <Megaphone className="stroke-[#363A3E] size-[16px]" />
+                                        <span className="text-[#363A3E]"> Minhas Denúncias </span> </button>
 
                                     <div className="w-full flex justify-center"> <hr aria-hidden="true" className="border border-[#e5e5e5] w-[84%]" /> </div>
 

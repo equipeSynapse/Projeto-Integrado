@@ -5,8 +5,17 @@ export const schema = `
 -- ENUM de Categorias
 
 DO $$ BEGIN
-    CREATE TYPE categoria AS ENUM ('Avisos Administrativos', 'Bolsas', 'Comunidade', 'Divulgação', 'Estágio', 'Eventos');
+    CREATE TYPE categoria AS ENUM ('Avisos Administrativos', 'Bolsas', 'Comunidade', 'Divulgação', 'Estágios', 'Eventos');
     EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- Bancos criados por versões antigas deste arquivo têm a categoria "Estágio" (singular).
+-- O site usa "Estágios" (como na migration 20261026135239); aqui o valor antigo é renomeado.
+DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typname = 'categoria' AND e.enumlabel = 'Estágio')
+       AND NOT EXISTS (SELECT 1 FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typname = 'categoria' AND e.enumlabel = 'Estágios') THEN
+        ALTER TYPE categoria RENAME VALUE 'Estágio' TO 'Estágios';
+    END IF;
 END $$;
 
 -- ENUM de Status de Denúncia

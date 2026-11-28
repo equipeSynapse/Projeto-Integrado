@@ -2,7 +2,7 @@ import { CheckCheck, X } from "lucide-react";
 import { getNotificacoes } from "../../services/notificacoes/obterNotificacoes";
 import { useRef, useState } from "react";
 import { useEffect } from "react";
-import { isSameDay, isSameMonth, isSameWeek } from "date-fns";
+import { isSameDay, isWithinInterval, subDays } from "date-fns";
 import error404 from "../../assets/illustrations/404 error.png"
 import NotificacaoBlock from "./NotificacaoBlock";
 import Button from "../Button";
@@ -10,14 +10,7 @@ import { excluirNotificacao } from "../../services/notificacoes/excluirNotificac
 import { marcarTodasComoLidas } from "../../services/notificacoes/marcarTodasComoLidas";
 import closeModal from "../../utils/closeModal";
 
-/**
- * Para que serve: o modal lateral de notificações, com as abas Todas, Lidas e Não lidas.
- * Recebe: onClose() - fecha o modal; onAbrirMinhasDenuncias() - repassada a cada notificação de
- *   resultado de denúncia.
- * Devolve: o modal com a lista de NotificacaoBlock.
- * Ligações: aberto pelo sino em Header.jsx; usa o hook de modal utils/closeModal.js.
- */
-export default function NotificacoesModal({ onClose, onAbrirMinhasDenuncias }) {
+export default function NotificacoesModal({ onClose }) {
     const [notificacoes, setNotificacoes] = useState([])
     const modalRef = useRef(null);
 
@@ -46,21 +39,45 @@ export default function NotificacoesModal({ onClose, onAbrirMinhasDenuncias }) {
     const notificacoesNaoLidas = notificacoes.filter((n) => n.lida === false);
 
     function secoes(tab) {
-        let arrayNotif = []
+        let arrayNotif = [];
 
-        if (tab === "Todas") arrayNotif = notificacoes
-        else if (tab === "Lidas") arrayNotif = notificacoesLidas
-        else if (tab === "Não Lidas") arrayNotif = notificacoesNaoLidas
+        if (tab === "Todas") arrayNotif = notificacoes;
+        else if (tab === "Lidas") arrayNotif = notificacoesLidas;
+        else if (tab === "Não Lidas") arrayNotif = notificacoesNaoLidas;
 
-        const notificacoesHoje = arrayNotif.filter((n) => isSameDay(n.gerada_em, new Date()))
-        const notificacoesSemana = arrayNotif.filter((n) => isSameWeek(n.gerada_em, new Date()) && !notificacoesHoje.some((h) => h.id === n.id))
-        const notificacoesMes = arrayNotif.filter((n) => isSameMonth(n.gerada_em, new Date()) &&
-            !notificacoesHoje.some((h) => h.id === n.id) &&
-            !notificacoesSemana.some((s) => s.id === n.id))
+        const hoje = new Date();
+        const seteDiasAtras = subDays(hoje, 7);
 
-        return [{ titulo: "Hoje", array: notificacoesHoje },
-        { titulo: "Última semana", array: notificacoesSemana },
-        { titulo: "Este mês", array: notificacoesMes }]
+        // Notificações geradas hoje
+        const notificacoesHoje = arrayNotif.filter((n) =>
+            isSameDay(new Date(n.gerada_em), hoje)
+        );
+
+        // Notificações dos últimos sete dias, exceto as de hoje
+        const notificacoesSemana = arrayNotif.filter((n) => {
+            const data = new Date(n.gerada_em);
+
+            return (
+                isWithinInterval(data, {
+                    start: seteDiasAtras,
+                    end: hoje
+                }) &&
+                !isSameDay(data, hoje)
+            );
+        });
+
+        // Notificações anteriores aos últimos sete dias
+        const notificacoesAntigas = arrayNotif.filter((n) => {
+            const data = new Date(n.gerada_em);
+
+            return data < seteDiasAtras;
+        });
+
+        return [
+            { titulo: "Hoje", array: notificacoesHoje },
+            { titulo: "Última semana", array: notificacoesSemana },
+            { titulo: "Mais antigas", array: notificacoesAntigas }
+        ];
     }
 
     const [tabAtual, setTabAtual] = useState("Todas")
@@ -114,15 +131,14 @@ export default function NotificacoesModal({ onClose, onAbrirMinhasDenuncias }) {
                                         data={n}
                                         excluida={pendentesExclusao.includes(n.id)}
                                         onAlternar={alternarPendente}
-                                        onAbrir={closeModalandExclude}
-                                        onAbrirMinhasDenuncias={onAbrirMinhasDenuncias} />
+                                        onAbrir={closeModalandExclude} />
                                 )}
                             </div>
                         </div>
                     )
                     :
                     (<div className="w-full h-full flex flex-col justify-center items-center gap-[12px]">
-                        <img src={error404} alt=""/>
+                        <img src={error404}/>
                         <span className="font-medium text-[24px] text-[#909090] w-[50%] text-center"> Nenhuma notificação encontrada </span>
                     </div>)
                 }

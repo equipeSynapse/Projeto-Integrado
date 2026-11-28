@@ -1,5 +1,5 @@
 import Button from "./Button";
-import { Bell, Calendar, Flag, Home, LogOut, Megaphone, User } from "lucide-react";
+import { Bell, Calendar, Flag, Home, LogOut, Megaphone, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import isUserLoggedIn from "../utils/auth";
 import { useLocation, useNavigate, Link } from "react-router-dom";
@@ -25,6 +25,13 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
     const { dataInicio, setDataInicio, dataFim, setDataFim, ComponenteDate } = useDateRangePicker({ onClickX: () => { setIsCalendarOpen(false) } });
     const [dataInicioTexto, setDataInicioTexto] = useState("");
     const [dataFimTexto, setDataFimTexto] = useState("");
+    const limparPeriodo = () => {
+        setDataInicio(null);
+        setDataFim(null);
+        setDataInicioTexto("");
+        setDataFimTexto("");
+    };
+
 
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isMinhasDenunciasOpen, setIsMinhasDenunciasOpen] = useState(false);
@@ -119,7 +126,15 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                                         onBlur={() => setDataFimTexto(null)}
                                     />
                                 </div>
-                                <button ref={botaoCalendarioRef} onClick={() => { setIsCalendarOpen(!isCalendarOpen) }} aria-expanded={isCalendarOpen} aria-haspopup="dialog" aria-label="Escolher o período no calendário" className="p-[3px] -m-[3px]"> <Calendar aria-hidden="true" className="stroke-principal size-[18px]" /> </button>
+                                {(dataInicio || dataFim || dataInicioTexto || dataFimTexto) && (
+                                    <button type="button" onClick={limparPeriodo} aria-label="Limpar período selecionado" title="Limpar período selecionado" className="flex items-center justify-center rounded-full p-[4px] hover:bg-[#e8e4eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal">
+                                        <X aria-hidden="true" focusable="false" className="stroke-principal size-[18px]"/>
+                                    </button>
+                                )}
+
+                                <button type="button" onClick={() => setIsCalendarOpen(!isCalendarOpen)} aria-label="Abrir calendário para selecionar período"  aria-expanded={isCalendarOpen} className="flex items-center justify-center">
+                                    <Calendar aria-hidden="true" focusable="false" className="stroke-principal size-[18px]"/>
+                                </button>
                             </div>
 
                             {isCalendarOpen && <div className="absolute z-2 left-[480px] top-[90px]"> {ComponenteDate} </div>}
@@ -172,8 +187,8 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                                         onClick={() => navigate("/perfil")}
                                         className="p-[16px] w-full text-left flex items-center gap-[12px] hover:bg-[rgba(60,64,67,0.06)]"
                                     >
-                                        <User className="stroke-[#6B6B6B] size-[16px]" />
-                                        <span className="text-[#6B6B6B]"> Minha Conta </span>
+                                        <User className="stroke-[#363A3E] size-[16px]" />
+                                        <span className="text-[#363A3E]"> Minha Conta </span>
                                     </Link>
 
                                     <div className="w-full flex justify-center"> <hr aria-hidden="true" className="border border-[#e5e5e5] w-[84%]" /> </div>
@@ -182,8 +197,8 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                                         onClick={() => { setAbaMinhasDenuncias("Em análise"); setIsMinhasDenunciasOpen(true) }}
                                         className="p-[16px] w-full text-left flex items-center gap-[12px] hover:bg-[rgba(60,64,67,0.06)]"
                                     >
-                                        <Megaphone className="stroke-[#6B6B6B] size-[16px]" />
-                                        <span className="text-[#6B6B6B]"> Minhas Denúncias </span> </button>
+                                        <Megaphone className="stroke-[#363A3E] size-[16px]" />
+                                        <span className="text-[#363A3E]"> Minhas Denúncias </span> </button>
 
                                     <div className="w-full flex justify-center"> <hr aria-hidden="true" className="border border-[#e5e5e5] w-[84%]" /> </div>
 

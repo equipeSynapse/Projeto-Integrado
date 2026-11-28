@@ -63,7 +63,7 @@ export default function PublicacaoPage() {
             <main id="conteudo" tabIndex={-1} className="flex justify-center gap-[48px] px-[60px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
                 <h1 className="sr-only">{publicacao[0] ? `Publicação: ${publicacao[0].titulo}` : "Publicação"}</h1>
 
-                <aside className="hidden 2xl:block sticky top-[130px]">
+                <aside aria-label="Seu perfil" className="hidden 2xl:block sticky top-[130px]">
                     {isUserLoggedIn() && <div className="bg-white border border-[#e5e5e5] w-[290px] h-[300px] rounded-[12px] overflow-hidden">
                         <div className="bg-[#bababa] h-[130px] w-full" style={{ backgroundImage: `url(${banner})` }} />
                         <div className="px-[32px]">
@@ -122,7 +122,7 @@ export default function PublicacaoPage() {
 
                 </section>
 
-                <aside className="hidden 2xl:flex sticky top-[-190px] font-poppins flex-col gap-[24px] text-[#3c4043]">
+                <aside aria-label="Criar publicação" className="hidden 2xl:flex sticky top-[-190px] font-poppins flex-col gap-[24px] text-[#3c4043]">
                     <div className="bg-white flex flex-col gap-[12px] border w-[290px] h-[270px] p-[36px] rounded-[12px] border-[#e5e5e5]">
                         <span className="font-semibold"> O mural também é seu </span>
                         <p> Compartilhe avisos, eventos, oportunidades ou conteúdos que podem interessar à comunidade. </p>

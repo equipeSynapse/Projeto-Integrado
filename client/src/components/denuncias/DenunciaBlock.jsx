@@ -1,10 +1,22 @@
 import { Trash, Undo2 } from "lucide-react";
 import { useState } from "react";
 
+/**
+ * Para que serve: um cartão do modal Minhas Denúncias (título da publicação, motivo e o texto).
+ *   Pendente: mostra a descrição que a pessoa escreveu. Concluída: mostra "Denúncia acolhida." ou
+ *   "Denúncia rejeitada." seguido do motivo da decisão do CA.
+ * Recebe: data - a denúncia vinda da API; excluida - se foi marcada para excluir; onAlternar(id) -
+ *   lixeira e desfazer.
+ * Devolve: o cartão.
+ * Ligações: usado em MinhasDenuncias.jsx.
+ */
 export default function DenunciaBlock({ data, excluida, onAlternar }) {
     const [conteudoExpand, setConteudoExpand] = useState(false)
     const timestampDiff = Math.round((new Date() - new Date(data.criada_em)) / (1000 * 60))
-    const conteudo = data.status === "PENDENTE" ? data.descricao : data.resposta
+    const RESULTADO = { APROVADA: "Denúncia acolhida.", REJEITADA: "Denúncia rejeitada." }
+    const conteudo = data.status === "PENDENTE"
+        ? data.descricao
+        : [RESULTADO[data.status], data.resposta].filter(Boolean).join(" ")
 
     function expandir() {
         setConteudoExpand(true);

@@ -333,7 +333,7 @@ export default function RedefinirSenhaPage() {
 
     return (
         <div className="relative min-h-screen bg-[#F7F4EF] flex justify-center items-center p-[16px]">
-            <img src="/logo-completa.svg" className="absolute left-[32px] top-[32px] w-[120px]"/>
+            <img src="/logo-completa.svg" alt="Mural SMD" className="absolute left-[32px] top-[32px] w-[120px]"/>
             <div role="main" className="bg-white border border-[#e5e5e5] border-solid relative rounded-[16px] w-[564px] min-h-[520px] max-w-full p-[36px] flex flex-col">
                 {renderContent()}
             </div>

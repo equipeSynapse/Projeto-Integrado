@@ -4,7 +4,7 @@ export const obterNotificacoes = async (req, res) => {
     try {
         const email_usuario = req.usuario.email;
 
-        const query = `SELECT n.id, n.tipo, n.gerada_em, nu.lida, n.publicacao_id, p.titulo AS titulo_publicacao, d.status AS denuncia_status
+        const query = `SELECT n.id, n.tipo, n.gerada_em, nu.lida, n.publicacao_id, COALESCE(p.titulo, d.titulo_publicacao) AS titulo_publicacao, d.status AS denuncia_status, d.resposta AS denuncia_resposta
                  FROM notificacoes_usuarios nu 
                  INNER JOIN notificacoes n ON n.id = nu.notificacao_id 
                  LEFT JOIN publicacoes p ON p.id = n.publicacao_id 

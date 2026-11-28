@@ -1,4 +1,5 @@
 import { pool } from "../database/db.js";
+import { urlImagem, urlAnexo, removerImagem, removerAnexo } from "../lib/storage.js";
 
 export const criarDenuncia = async (req, res) => {
     try {
@@ -145,5 +146,204 @@ export const excluirDenuncia = async (req, res) => {
     } catch (error) {
         console.error("Erro ao excluir denúncia:", error);
         return res.status(500).json({ error: "Erro interno ao excluir a denúncia no servidor." });
+    }
+}
+
+// ---------- Análise de denúncias pelo moderador (CA) ----------
+
+// Chave que agrupa as denúncias de uma mesma publicação, mesmo depois que ela é apagada
+// (publicacao_id vira null, mas publicacao_ref guarda o id original)
+const CHAVE_PUBLICACAO = "COALESCE(d.publicacao_id, d.publicacao_ref, d.id)";
+
+export const listarDenunciasPorPublicacao = async (req, res) => {
+    try {
+        const { rows } = await pool.query(
+            `SELECT d.id, d.motivo, d.descricao, d.status, d.criada_em, d.resposta, d.analisada_em,
+                    d.titulo_publicacao, d.autor_publicacao, d.publicacao_criada_em,
+                    ${CHAVE_PUBLICACAO} AS chave,
+                    p.id AS p_id, p.titulo AS p_titulo, p.descricao AS p_descricao, p.categoria::text[] AS p_categoria,
+                    p.imagem AS p_imagem, p.anexo AS p_anexo, p.link AS p_link, p.email AS p_email, p.telefone AS p_telefone,
+                    p.expiracao AS p_expiracao, p.qtd_visualizacoes AS p_qtd_visualizacoes, p.criado_em AS p_criado_em,
+                    u.nome_usuario AS p_autor
+             FROM denuncias d
+             LEFT JOIN publicacoes p ON p.id = d.publicacao_id
+             LEFT JOIN usuarios u ON u.email = p.autor_email
+             ORDER BY d.criada_em DESC`
+        );
+
+        const grupos = new Map();
+
+        for (const d of rows) {
+            // Cada análise é um registro próprio: as denúncias pendentes formam um cartão e cada decisão
+            // já tomada (mesma data de análise) forma outro. Assim, uma publicação rejeitada que recebe
+            // denúncia nova aparece de novo como "Pendente de análise", sem mexer no registro antigo.
+            const rodada = d.status === "PENDENTE" || !d.analisada_em ? "pendente" : new Date(d.analisada_em).toISOString();
+            const chaveRegistro = `${d.chave}|${rodada}`;
+
+            if (!grupos.has(chaveRegistro)) {
+                grupos.set(chaveRegistro, {
+                    chave: chaveRegistro,
+                    publicacao_id: d.chave,
+                    titulo: d.p_titulo ?? d.titulo_publicacao,
+                    autor: d.p_autor ?? d.autor_publicacao,
+                    publicacao_criada_em: d.p_criado_em ?? d.publicacao_criada_em,
+                    removida: !d.p_id,
+                    publicacao: d.p_id ? {
+                        id: d.p_id,
+                        titulo: d.p_titulo,
+                        descricao: d.p_descricao,
+                        categoria: d.p_categoria ?? [],
+                        imagem: urlImagem(d.p_imagem),
+                        anexo: urlAnexo(d.p_anexo),
+                        link: d.p_link,
+                        email: d.p_email,
+                        telefone: d.p_telefone,
+                        expiracao: d.p_expiracao,
+                        qtd_visualizacoes: d.p_qtd_visualizacoes,
+                        criado_em: d.p_criado_em,
+                        autor: d.p_autor
+                    } : null,
+                    denuncias: []
+                });
+            }
+
+            grupos.get(chaveRegistro).denuncias.push({
+                id: d.id,
+                motivo: d.motivo,
+                descricao: d.descricao,
+                status: d.status,
+                criada_em: d.criada_em,
+                resposta: d.resposta,
+                analisada_em: d.analisada_em
+            });
+        }
+
+        const publicacoes = [...grupos.values()].map((g) => {
+            // As denúncias já vêm da mais recente para a mais antiga
+            const pendente = g.denuncias.some((d) => d.status === "PENDENTE");
+            const ultimaAnalisada = g.denuncias
+                .filter((d) => d.analisada_em)
+                .sort((a, b) => new Date(b.analisada_em) - new Date(a.analisada_em))[0];
+            const status = pendente ? "PENDENTE" : (ultimaAnalisada?.status ?? g.denuncias[0].status);
+
+            return {
+                ...g,
+                status,
+                resposta: pendente ? null : ultimaAnalisada?.resposta ?? null,
+                analisada_em: pendente ? null : ultimaAnalisada?.analisada_em ?? null,
+                qtd_denuncias: g.denuncias.length,
+                ultima_denuncia: g.denuncias[0].criada_em,
+                // Com a denúncia acolhida, o conteúdo da publicação não é mais mostrado
+                publicacao: status === "APROVADA" ? null : g.publicacao
+            };
+        });
+
+        return res.status(200).json({ publicacoes });
+    } catch (error) {
+        console.log("Erro ao listar denúncias por publicação:", error);
+        return res.status(500).json({ error: "Erro ao listar denúncias." });
+    }
+}
+
+export const decidirDenunciasDaPublicacao = async (req, res) => {
+    const { publicacaoId } = req.params;
+    const status = req.body?.status?.toUpperCase?.();
+    const resposta = req.body?.resposta?.trim?.();
+
+    if (!["APROVADA", "REJEITADA"].includes(status)) {
+        return res.status(400).json({ mensagem: "Decisão inválida! Utilize 'APROVADA' (acolher) ou 'REJEITADA' (rejeitar)." });
+    }
+
+    if (!resposta) {
+        return res.status(400).json({ mensagem: "O motivo da decisão deve ser informado." });
+    }
+
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        // Decide todas as denúncias pendentes da publicação de uma vez e guarda uma cópia dos
+        // dados da publicação, que continuam aparecendo depois que ela é apagada de vez
+        const { rows: denuncias } = await client.query(
+            `UPDATE denuncias d
+             SET status = $2, resposta = $3, analisada_em = now(),
+                 publicacao_ref = COALESCE(d.publicacao_ref, d.publicacao_id),
+                 autor_publicacao = COALESCE(u.nome_usuario, d.autor_publicacao),
+                 publicacao_criada_em = COALESCE(p.criado_em, d.publicacao_criada_em)
+             FROM denuncias d2
+             LEFT JOIN publicacoes p ON p.id = d2.publicacao_id
+             LEFT JOIN usuarios u ON u.email = p.autor_email
+             WHERE d2.id = d.id
+               AND ${CHAVE_PUBLICACAO}::text = $1
+               AND d.status = 'PENDENTE'
+             RETURNING d.id, d.usuario_email, d.publicacao_id, p.autor_email`,
+            [publicacaoId, status, resposta]
+        );
+
+        if (denuncias.length === 0) {
+            await client.query("ROLLBACK");
+            return res.status(404).json({ mensagem: "Nenhuma denúncia pendente encontrada para essa publicação." });
+        }
+
+        let arquivosParaApagar = null;
+
+        if (status === "APROVADA") {
+            // A publicação é apagada na hora. O histórico da análise continua completo: título, autor
+            // e data da publicação ficaram copiados nas denúncias logo acima.
+            const { rows: apagadas } = await client.query(
+                "DELETE FROM publicacoes WHERE id = $1 RETURNING imagem, anexo",
+                [denuncias[0].publicacao_id]
+            );
+            arquivosParaApagar = apagadas[0] ?? null;
+
+            // O autor da publicação recebe o motivo da decisão
+            const autorEmail = denuncias.find((d) => d.autor_email)?.autor_email;
+            if (autorEmail) {
+                const { rows } = await client.query(
+                    "INSERT INTO notificacoes (tipo, denuncia_id) VALUES ('PUBLICACAO_REMOVIDA', $1) RETURNING id",
+                    [denuncias[0].id]
+                );
+                await client.query(
+                    "INSERT INTO notificacoes_usuarios (notificacao_id, usuario_email) VALUES ($1, $2)",
+                    [rows[0].id, autorEmail]
+                );
+            }
+        } else {
+            // Cada usuário que denunciou recebe o motivo da decisão, ligado à própria denúncia
+            for (const d of denuncias) {
+                const { rows } = await client.query(
+                    "INSERT INTO notificacoes (tipo, denuncia_id) VALUES ('STATUS_DENUNCIA', $1) RETURNING id",
+                    [d.id]
+                );
+                await client.query(
+                    "INSERT INTO notificacoes_usuarios (notificacao_id, usuario_email) VALUES ($1, $2)",
+                    [rows[0].id, d.usuario_email]
+                );
+            }
+        }
+
+        await client.query("COMMIT");
+
+        // Imagem e PDF saem do Storage depois que a decisão foi gravada no banco
+        if (arquivosParaApagar) {
+            try {
+                await removerImagem(arquivosParaApagar.imagem?.path);
+                await removerAnexo(arquivosParaApagar.anexo?.path);
+            } catch (error) {
+                console.log("Erro ao apagar arquivos da publicação removida:", error);
+            }
+        }
+
+        return res.status(200).json({
+            mensagem: "Análise concluída!",
+            qtd_denuncias: denuncias.length
+        });
+    } catch (error) {
+        await client.query("ROLLBACK").catch(() => {});
+        console.log("Erro ao decidir denúncias da publicação:", error);
+        return res.status(500).json({ error: "Erro ao registrar a decisão." });
+    } finally {
+        client.release();
     }
 }

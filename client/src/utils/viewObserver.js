@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { incrementarVisualizacao } from "../services/incrementarVisualizacao";
 
-export default function viewObserver(id){
+export default function viewObserver(id, ativo = true){
     const ElemRef = useRef(null);
     const jaVisto = useRef(false);
 
     useEffect(() => {
+        if (!ativo) return
         const observer = new IntersectionObserver(
             async ([entry]) => {
               if (entry.isIntersecting && !jaVisto.current) {
@@ -26,7 +27,7 @@ export default function viewObserver(id){
           if (ElemRef.current) observer.observe(ElemRef.current)
     
           return () => observer.disconnect()
-      }, [id])
+      }, [id, ativo])
 
       return ElemRef;
 }

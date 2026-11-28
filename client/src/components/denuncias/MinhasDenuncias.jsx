@@ -6,8 +6,8 @@ import DenunciaBlock from "./DenunciaBlock";
 import { excluirDenuncia } from "../../services/denuncias/excluirDenuncia";
 import error404 from "../../assets/illustrations/404 error.png"
 
-export default function MinhasDenuncias({ onClose }) {
-    const [tabAtual, setTabAtual] = useState("Em análise");
+export default function MinhasDenuncias({ onClose, abaInicial = "Em análise" }) {
+    const [tabAtual, setTabAtual] = useState(abaInicial);
     const [denuncias, setDenuncias] = useState([])
     const [pendentesExclusao, setPendentesExclusao] = useState([]);
 

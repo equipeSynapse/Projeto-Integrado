@@ -4,7 +4,10 @@ import { useState } from "react";
 export default function DenunciaBlock({ data, excluida, onAlternar }) {
     const [conteudoExpand, setConteudoExpand] = useState(false)
     const timestampDiff = Math.round((new Date() - new Date(data.criada_em)) / (1000 * 60))
-    const conteudo = data.status === "PENDENTE" ? data.descricao : data.resposta
+    const RESULTADO = { APROVADA: "Denúncia acolhida.", REJEITADA: "Denúncia rejeitada." }
+    const conteudo = data.status === "PENDENTE"
+        ? data.descricao
+        : [RESULTADO[data.status], data.resposta].filter(Boolean).join(" ")
 
     function expandir() {
         setConteudoExpand(true);

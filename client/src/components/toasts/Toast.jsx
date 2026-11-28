@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { CircleCheck, X } from "lucide-react"
 
-export default function Toast({titulo, mensagem, onClose}){
+// comIcone e fechavel são opcionais: os toasts que já existiam continuam iguais
+export default function Toast({titulo, mensagem, onClose, comIcone = false, fechavel = false}){
     const onCloseRef = useRef(onClose)
     useLayoutEffect(() => { onCloseRef.current = onClose })
 
@@ -16,10 +18,18 @@ export default function Toast({titulo, mensagem, onClose}){
 
     return (
         <>
-        <div role="status" aria-live="polite" aria-atomic="true" className="bg-white z-20 fixed top-20 right-20 flex flex-col w-[400px] h-[106px] font-poppins rounded-[8px] overflow-hidden animate-[slideIn_0.3s_ease-out]">
-            <div className="flex flex-col gap-[6px] justify-center h-[100px] bg-white py-[28px] px-[24px]">
-                <span className="text-[16px] font-semibold"> {visivel && `${titulo} `}</span>
-                <span className=""> {visivel && mensagem} </span>
+        <div className={`bg-white z-20 fixed top-20 right-20 flex flex-col ${comIcone ? 'w-[464px]' : 'w-[400px] h-[106px]'} font-poppins rounded-[8px] overflow-hidden animate-[slideIn_0.3s_ease-out]`}>
+            <div className={`relative flex gap-[12px] ${comIcone ? 'items-start py-[24px] pl-[16px] pr-[48px]' : 'justify-center h-[100px] py-[28px] px-[24px]'} bg-white`}>
+                {comIcone && <CircleCheck aria-hidden="true" className="size-[20px] shrink-0 stroke-sucesso mt-[2px]" />}
+                <div role="status" aria-live="polite" aria-atomic="true" className="flex flex-col gap-[6px] justify-center">
+                    <span className="text-[16px] font-semibold text-[#3c4043]"> {visivel && `${titulo} `}</span>
+                    <span className={comIcone ? "text-[14px] text-[#3c4043]" : ""}> {visivel && mensagem} </span>
+                </div>
+                {fechavel && (
+                    <button type="button" onClick={() => onCloseRef.current()} aria-label="Fechar aviso" className="absolute top-[20px] right-[20px] p-[4px] rounded-full hover:bg-[rgba(60,64,67,0.06)]">
+                        <X aria-hidden="true" className="size-[16px] stroke-[#3c4043]" />
+                    </button>
+                )}
             </div>
 
             <div className="bg-[#C9E5D1]" aria-hidden="true">

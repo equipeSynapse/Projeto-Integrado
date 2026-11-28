@@ -8,6 +8,8 @@ const router = express.Router();
 router.post("/", authMiddleware, denunciasController.criarDenuncia)
 router.get("/usuario", authMiddleware, denunciasController.listarMinhasDenuncias)
 router.get("/", authMiddleware, moderadorMiddleware, denunciasController.listarTodasDenuncias)
+router.get("/publicacoes", authMiddleware, moderadorMiddleware, denunciasController.listarDenunciasPorPublicacao)
+router.patch("/publicacoes/:publicacaoId/decisao", authMiddleware, moderadorMiddleware, denunciasController.decidirDenunciasDaPublicacao)
 router.patch("/status/:id", authMiddleware, moderadorMiddleware, denunciasController.atualizarStatusDenuncia)
 router.delete("/:id", authMiddleware, denunciasController.excluirDenuncia)
 

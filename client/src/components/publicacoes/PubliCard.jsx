@@ -116,7 +116,6 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
                     href={anexo.url}
                     target="_blank" 
                     rel="noopener noreferrer"
-                    aria-label={`Acessar Documento ${anexo.titulo}, ${anexo.tipo}, ${anexo.tamanho} kilobytes`}
                     className="flex justify-between items-center w-full h-[66px] px-[24px] py-[16px] border border-[#e5e5e5] rounded-[8px]"
                   >
                     <div className="flex items-center gap-[10px]">

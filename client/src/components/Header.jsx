@@ -12,7 +12,7 @@ import mascararData from "../utils/mascararData";
 import { isValid, parse } from "date-fns";
 import validarData from "../utils/validarData";
 
-export default function useHeader({ className, showSearch, children, onClickEntre, onClickCadastro }) {
+export default function useHeader({ className, showSearch, searchPlaceholder, children, onClickEntre, onClickCadastro }) {
     const navigate = useNavigate();
     const location = useLocation();
 

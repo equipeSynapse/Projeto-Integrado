@@ -20,6 +20,7 @@ function AnunciadorDeRota() {
     else if (pathname.startsWith('/publicacao/')) nomeTela = 'Detalhes da publicação';
     else if (pathname === '/redefinir-senha') nomeTela = 'Redefinir senha';
     else if (pathname === '/perfil') nomeTela = 'Meu perfil';
+    else if (pathname === '/denuncias') nomeTela = 'Análise de denúncias';
 
     setMensagem(`Você está na tela: ${nomeTela}`);
   }, [pathname]);

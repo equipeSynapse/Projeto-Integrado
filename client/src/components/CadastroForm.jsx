@@ -97,7 +97,7 @@ export default function CriarConta({onClickX, onClickEntrar, onClickLoginBtn}) {
   }
 
   return (
-    <div ref={modalRef} role="dialog" tabIndex={-1} aria-modal="true" className="relative bg-white border border-[#e5e5e5] border-solid h-178 items-center rounded-[16px] w-141">
+    <div ref={modalRef} role="dialog" tabIndex={-1} aria-modal="true" className="relative bg-white border-0 lg:border border-[#e5e5e5] border-solid h-full lg:h-178 items-center rounded-none lg:rounded-[16px] w-full max-w-full lg:w-141 overflow-y-auto">
       <div className="flex flex-col p-[32px]">
       <button onClick={onClickX} type="button" className="absolute cursor-pointer right-[32px] size-[24px] top-[31px]" aria-label="Fechar">
         <img alt="" src={closeIcon} className="absolute block inset-0 max-w-none size-full" />

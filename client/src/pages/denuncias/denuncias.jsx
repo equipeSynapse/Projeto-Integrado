@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react"
 import useHeader from "../../components/Header"
 import { getDenuncias } from "../../services/denuncias/obterDenuncias";
+import PublicacaoForm from "../../components/publicacoes/PublicacaoForm/PubCreationForm";
+import { OVERLAY_SCREEN } from "../../utils/overlayClasses";
 
 export default function DenunciasPage() {
-    const { Header } = useHeader({})
+    const [isPublicacaoOpen, setIsPublicacaoOpen] = useState(false);
+    const { Header } = useHeader({
+        onClickCriarPublicacao: () => setIsPublicacaoOpen(true),
+    })
 
     const [denuncias, setDenuncias] = useState([])
     const [denunciaSelecionada, setDenunciaSelecionada] = useState(null);
@@ -21,7 +26,7 @@ export default function DenunciasPage() {
     return (
         <div className="min-h-screen bg-[#F7F4EF]">
             {Header}
-            <main id="conteudo" tabIndex={-1} className="flex justify-center gap-[48px] px-[24px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
+            <main id="conteudo" tabIndex={-1} className="flex justify-center gap-[48px] px-[24px] pt-[148px] pb-[112px] lg:pt-[130px] lg:pb-[48px] mx-auto items-start outline-none">
                 <div className="w-[564px] bg-white rounded-[12px] border-1 border-[#e5e5e5]">
                     <div className="p-[24px] border-b-1 border-[#e5e5e5]">
                         <h2 className="font-bricolage font-semibold text-[24px]"> Publicações denunciadas </h2>
@@ -51,6 +56,15 @@ export default function DenunciasPage() {
                     AAAA
                 </div>
             </main>
+
+            {isPublicacaoOpen && (
+                <div className={OVERLAY_SCREEN}>
+                    <PublicacaoForm
+                        onClickX={() => setIsPublicacaoOpen(false)}
+                        onSucess={() => { setIsPublicacaoOpen(false); window.location.reload() }}
+                    />
+                </div>
+            )}
         </div>
     )
 }

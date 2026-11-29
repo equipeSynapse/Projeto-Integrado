@@ -4,6 +4,7 @@ import Button from "../Button";
 import { excluirPublicacao } from "../../services/excluirPublicacao";
 import { useRef } from "react";
 import closeModal from "../../utils/closeModal";
+import { SHEET_HANDLE } from "../../utils/overlayClasses";
 
 
 export default function ExcluirPubModal( {onClickX, pubId, onSucesso} ) {
@@ -22,7 +23,8 @@ export default function ExcluirPubModal( {onClickX, pubId, onSucesso} ) {
     }
 
     return (
-        <div ref={modalRef} role="dialog" tabIndex={-1} aria-modal="true" className="w-[564px] bg-white rounded-[16px] p-[32px] font-poppins">
+        <div ref={modalRef} role="dialog" tabIndex={-1} aria-modal="true" className="w-full max-w-full lg:w-[564px] bg-white rounded-t-2xl lg:rounded-[16px] px-[32px] pb-[32px] pt-3 lg:p-[32px] font-poppins max-h-[90vh] overflow-y-auto">
+            <div className={SHEET_HANDLE} aria-hidden="true" />
             <div className="flex justify-end"> 
                 <button onClick={onClickX} aria-label='Fechar modal de exclusão de publicação'> 
                     <img src={closeIcon} /> 

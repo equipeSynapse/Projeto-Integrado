@@ -4,6 +4,7 @@ import { InputField } from './InputField'
 import { excluirConta } from '../services/excluirConta';
 import { useNavigate } from 'react-router-dom';
 import Button from './Button';
+import { SHEET_HANDLE } from '../utils/overlayClasses';
 
 export default function ApagarContaForm({ onClickX }) {
     const navigate = useNavigate();
@@ -43,7 +44,8 @@ export default function ApagarContaForm({ onClickX }) {
     }
 
     return (
-        <div className="relative w-[726px] h-[746px] bg-[#fafafa] rounded-[16px] overflow-hidden font-poppins">
+        <div className="relative w-full max-w-full lg:w-[726px] h-auto max-h-[90vh] lg:h-[746px] bg-[#fafafa] rounded-t-2xl lg:rounded-[16px] overflow-y-auto font-poppins">
+            <div className={SHEET_HANDLE} aria-hidden="true" />
             <header className='flex items-center p-[32px] justify-between bg-white border-b border-b-[#e5e5e5]'>
                 <span className='text-[24px] font-semibold font-bricolage'> Apagar conta </span>
                 <button className="size-[20px] md:size-[24px]" onClick={onClickX} aria-label='Fechar modal de exclusão de conta'> <img src={closeIcon} alt="" /> </button>

@@ -21,12 +21,14 @@ import digitalDivulgation from "../../assets/illustrations/Digital Divulgation.s
 import banner from "../../assets/illustrations/Banner.png"
 import { EditProfileForm } from "../../components/EditProfileForm";
 import ApagarContaForm from "../../components/ApagarContaForm";
+import { OVERLAY_SCREEN, OVERLAY_SHEET } from "../../utils/overlayClasses";
 
 export default function HomePage() {
     const { busca, dataInicio, dataFim, Header } = useHeader({
         showSearch: true,
         onClickEntre: () => setIsLoginOpen(true),
-        onClickCadastro: () => setIsCadastroOpen(true)
+        onClickCadastro: () => setIsCadastroOpen(true),
+        onClickCriarPublicacao: () => setIsPublicacaoOpen(true),
     })
 
     const [publicacoes, setPublicacoes] = useState([]);
@@ -92,10 +94,10 @@ export default function HomePage() {
         <div className="min-h-screen bg-[#F7F4EF]">
             {Header}
 
-            <main id="conteudo" tabIndex={-1} className="flex justify-center gap-[48px] px-[24px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
+            <main id="conteudo" tabIndex={-1} className="flex w-full max-w-full justify-center gap-[48px] px-4 sm:px-[24px] pt-[148px] pb-[112px] lg:pt-[130px] lg:pb-[48px] mx-auto items-stretch outline-none">
                 <h1 className="sr-only">Mural SMD: avisos, eventos e oportunidades da comunidade</h1>
 
-                <aside className="hidden 2xl:block sticky top-[130px]">
+                <aside className="hidden 2xl:block sticky top-[130px] self-start">
                     {isUserLoggedIn() && <div className="bg-white border border-[#e5e5e5] w-[290px] rounded-[12px] overflow-hidden">
                         <div className="bg-[#bababa] h-[130px] w-full" style={{ backgroundImage: `url(${banner})` }} />
                         <div className="px-[32px]">
@@ -116,9 +118,9 @@ export default function HomePage() {
                     </div>}
                 </aside>
 
-                <div className="flex flex-col gap-[24px] max-w-[960px]">
-                    {/* Em telas menores que 1536px a coluna lateral some: este botão garante que dá para publicar em qualquer tamanho e zoom */}
-                    <div className="2xl:hidden flex flex-col md:flex-row md:items-center justify-between gap-[12px] bg-white border border-[#e5e5e5] rounded-[12px] p-[20px] md:w-[778px] font-poppins text-[#3c4043]">
+                <div className="flex w-full min-w-0 max-w-[778px] flex-col gap-[24px]">
+                    {/* Entre lg e 2xl: sem rodapé FAB e sem coluna lateral — mantém o CTA aqui. No mobile o criar fica só no rodapé. */}
+                    <div className="hidden lg:flex 2xl:hidden flex-col md:flex-row md:items-center justify-between gap-[12px] bg-white border border-[#e5e5e5] rounded-[12px] p-[20px] w-full font-poppins text-[#3c4043]">
                         <p><span className="font-semibold">O mural também é seu.</span> Compartilhe avisos, eventos e oportunidades com a comunidade.</p>
                         <Button variant="cta" className="shrink-0" onClick={() => { isUserLoggedIn() ? setIsPublicacaoOpen(true) : setIsLoginOpen(true) }}>
                             <Plus className="size-[20px]" />
@@ -126,7 +128,11 @@ export default function HomePage() {
                         </Button>
                     </div>
 
-                    <section aria-label="Categorias de publicações" className="md:w-[778px] flex flex-col gap-[24px]">
+                    <div className="2xl:hidden w-full min-w-0">
+                        <Destaques dataPosts={publicacoes} variant="cards" />
+                    </div>
+
+                    <section aria-label="Categorias de publicações" className="w-full min-w-0 flex flex-col gap-[24px]">
                         <h2 className="text-[24px] font-semibold font-bricolage"> Explorar categorias de publicações </h2>
                         <div className="grid grid-cols-2 md:grid-cols-3 grid-rows-3 md:grid-rows-2 gap-[12px]">
                             {categorias.map((c, i) =>
@@ -143,14 +149,14 @@ export default function HomePage() {
                         </div>
                     </section>
 
-                    <section aria-label="Feed de publicações" className="max-w-[778px] flex flex-col gap-[24px]">
+                    <section aria-label="Feed de publicações" className="w-full min-w-0 flex flex-col gap-[24px]">
                         <h2 className="text-[24px] font-semibold font-bricolage"> Novidades para você </h2>
                         <Feed list={filtradas} />
                     </section>
                 </div>
 
-                <aside aria-label="Criação de publicações e destaques" className="hidden 2xl:flex sticky top-[-190px] font-poppins flex-col gap-[24px] text-[#3c4043]">
-                    <div className="bg-white flex flex-col gap-[12px] border w-[290px] h-[270px] p-[36px] rounded-[12px] border-[#e5e5e5]">
+                <aside aria-label="Criação de publicações e destaques" className="hidden 2xl:flex self-stretch font-poppins flex-col gap-[24px] text-[#3c4043]">
+                    <div className="bg-white flex flex-col gap-[12px] border w-[290px] h-[270px] p-[36px] rounded-[12px] border-[#e5e5e5] shrink-0">
                         <span className="font-semibold font-bricolage text-[18px]"> O mural também é seu </span>
                         <p> Compartilhe avisos, eventos, oportunidades ou conteúdos que podem interessar à comunidade. </p>
                         <Button variant="cta" className="w-full mt-[8px]" onClick={() => { isUserLoggedIn() ? setIsPublicacaoOpen(true) : setIsLoginOpen(true) }}>
@@ -159,12 +165,14 @@ export default function HomePage() {
                         </Button>
                     </div>
 
-                    <Destaques dataPosts={publicacoes} />
+                    <div className="sticky top-[130px] self-start">
+                        <Destaques dataPosts={publicacoes} />
+                    </div>
                 </aside>
             </main>
 
             {isLoginOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50">
+                <div className={OVERLAY_SCREEN}>
                     <LoginForm
                         ref={loginModalRef}
                         onClickX={() => setIsLoginOpen(false)}
@@ -179,7 +187,7 @@ export default function HomePage() {
             )}
 
             {isEsqueciSenhaOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50">
+                <div className={OVERLAY_SCREEN}>
                     <EsqueciSenhaForm
                         onClickX={() => { setIsEsqueciSenhaOpen(false); setIsLoginOpen(true) }}
                         onClickVoltar={() => { setIsEsqueciSenhaOpen(false); setIsLoginOpen(true) }}
@@ -188,7 +196,7 @@ export default function HomePage() {
             )}
 
             {isCadastroOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50">
+                <div className={OVERLAY_SCREEN}>
                     <CadastroForm
                         ref={cadastroModalRef}
                         onClickX={() => setIsCadastroOpen(false)} onSucess={() => setTimeout(() => setIsCadastroOpen(false), 3000)}
@@ -199,7 +207,7 @@ export default function HomePage() {
             )}
 
             {isPublicacaoOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50 p-[16px]">
+                <div className={OVERLAY_SCREEN}>
                     <PublicacaoForm
                         onClickX={() => setIsPublicacaoOpen(false)}
                         onSucess={() => { setIsPublicacaoOpen(false); window.location.reload() }}
@@ -217,7 +225,7 @@ export default function HomePage() {
             }
 
             {
-                isEditProfileOpen && <div className="fixed inset-0 z-10 bg-black/50 flex justify-center items-center">
+                isEditProfileOpen && <div className={OVERLAY_SCREEN}>
                     <EditProfileForm
                         onClickX={() => setIsEditProfileOpen(false)}
                         onClickApagarConta={() => { setIsEditProfileOpen(false), setIsApagarContaOpen(true) }}
@@ -226,7 +234,7 @@ export default function HomePage() {
             }
 
             {
-                isApagarContaOpen && <div className="fixed inset-0 z-10 bg-black/50 flex justify-center items-center">
+                isApagarContaOpen && <div className={OVERLAY_SHEET}>
                     <ApagarContaForm onClickX={() => { setIsApagarContaOpen(false), setIsEditProfileOpen(true) }} />
                 </div>
             }

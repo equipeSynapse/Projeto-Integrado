@@ -127,7 +127,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
     }
 
     return (
-        <div ref={modalRef} aria-modal="true" role="dialog" tabIndex={-1} aria-label="Modal de Edição de Publicação" className="bg-[#fcfcfc] border border-[#e5e5e5] rounded-[16px] w-full max-w-[726px] max-h-[90vh] flex flex-col overflow-hidden font-poppins text-[#3c4043]">
+        <div ref={modalRef} aria-modal="true" role="dialog" tabIndex={-1} aria-label="Modal de Edição de Publicação" className="bg-[#fcfcfc] border-0 lg:border border-[#e5e5e5] rounded-none lg:rounded-[16px] w-full h-full max-w-full lg:max-w-[726px] max-h-full lg:max-h-[90vh] flex flex-col overflow-hidden font-poppins text-[#3c4043]">
             <header className="bg-white border-b border-[#e5e5e5] p-[32px] flex items-center justify-between shrink-0">
                 <h2 className="text-[24px] font-semibold font-bricolage">Editar publicação</h2>
                 <button type="button" onClick={onClickX} aria-label="Fechar modal de edição de publicação" className="size-[24px] cursor-pointer"><img src={closeIcon} /></button>

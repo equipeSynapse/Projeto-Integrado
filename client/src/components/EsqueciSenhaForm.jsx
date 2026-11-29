@@ -41,7 +41,7 @@ export default function EsqueciSenha({ onClickX, onClickVoltar, ref }) {
   };
 
   return (
-    <div ref={ref} role="dialog" tabIndex={-1} aria-modal="true" className={`bg-white overflow-clip relative rounded-[16px] w-[564px] max-w-full p-[32px] flex flex-col ${enviado ? "h-[710px]" : "h-[400px]"}`}>
+    <div ref={ref} role="dialog" tabIndex={-1} aria-modal="true" className={`bg-white overflow-y-auto relative rounded-none lg:rounded-[16px] w-full h-full max-w-full lg:w-[564px] lg:h-auto p-[32px] flex flex-col ${enviado ? "lg:h-[710px]" : "lg:h-[400px]"}`}>
 
       <button type="button" onClick={onClickX} className="absolute cursor-pointer right-[32px] top-[32px] size-[24px]" aria-label="Fechar">
         <img alt="Fechar" src={closeIcon} className="block inset-0 max-w-none size-full" />

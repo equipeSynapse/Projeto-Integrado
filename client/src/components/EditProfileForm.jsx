@@ -86,7 +86,7 @@ export function EditProfileForm({ onClickX, onClickApagarConta }) {
     const passwordRequirements = getPasswordRequirements(formData.senhaNova);
 
     return (
-        <div ref={modalRef} tabIndex={-1} className=" w-full md:w-[80%] md:w-[664px] h-full md:h-[800px] rounded-[16px] relative bg-[#fafafa] overflow-hidden font-poppins">
+        <div ref={modalRef} tabIndex={-1} className="w-full h-full max-w-full rounded-none lg:rounded-[16px] lg:w-[664px] lg:h-[800px] relative bg-[#fafafa] overflow-y-auto lg:overflow-hidden font-poppins">
             <header className='bg-white border-b-2 border-[#e5e5e5] p-[2px]'>
                 <div className="flex flex-row flex-start md:justify-between items-center px-[30px] pt-[30px] pb-[8px] md:pb-[12px] gap-4">
                     <button className="size-[20px] md:size-[24px] order-first md:hidden" onClick={onClickX} aria-label="Voltar e fechar a edição de perfil"> <ChevronLeft /> </button>

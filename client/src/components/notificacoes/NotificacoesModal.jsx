@@ -59,7 +59,7 @@ export default function NotificacoesModal({ onClose }) {
     const [tabAtual, setTabAtual] = useState("Todas")
 
     return (
-        <div ref={modalRef} tabIndex={-1} aria-label="Notificações" className="relative h-full w-[588px] flex flex-col rounded-tl-[12px] bg-white z-10">
+        <div ref={modalRef} tabIndex={-1} aria-label="Notificações" className="relative h-full w-full max-w-full lg:w-[588px] flex flex-col rounded-none lg:rounded-tl-[12px] bg-white z-10">
             <div className="border border-x-0 border-t-0 border-b-[#e5e5e5]">
                 <div className="flex justify-between items-center p-[32px]">
                     <span className="text-[24px] font-semibold font-bricolage text-[#3C4043]"> Notificações </span>

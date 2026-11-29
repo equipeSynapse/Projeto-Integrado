@@ -14,6 +14,7 @@ import Toast from "../../components/toasts/Toast";
 import ApagarContaForm from "../../components/ApagarContaForm";
 import { EditProfileForm } from "../../components/EditProfileForm";
 import banner from "../../assets/illustrations/Banner.png"
+import { OVERLAY_SCREEN, OVERLAY_SHEET } from "../../utils/overlayClasses";
 
 export default function PublicacaoPage() {
 
@@ -32,7 +33,11 @@ export default function PublicacaoPage() {
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
     const [isApagarContaOpen, setIsApagarContaOpen] = useState(false);
 
-    const { Header } = useHeader({ onClickEntre: () => setIsLoginOpen(true), onClickCadastro: () => setIsCadastroOpen(true) })
+    const { Header } = useHeader({
+        onClickEntre: () => setIsLoginOpen(true),
+        onClickCadastro: () => setIsCadastroOpen(true),
+        onClickCriarPublicacao: () => setIsPublicacaoOpen(true),
+    })
 
     const [pubErro, setPubErro] = useState(null);
 
@@ -60,10 +65,10 @@ export default function PublicacaoPage() {
         <div className="min-h-screen bg-white">
             {Header}
 
-            <main id="conteudo" tabIndex={-1} className="flex justify-center gap-[48px] px-[60px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
+            <main id="conteudo" tabIndex={-1} className="flex w-full max-w-full justify-center gap-[48px] px-4 sm:px-6 lg:px-[60px] pt-[148px] pb-[112px] lg:pt-[130px] lg:pb-[48px] mx-auto items-stretch outline-none">
                 <h1 className="sr-only">{publicacao[0] ? `Publicação: ${publicacao[0].titulo}` : "Publicação"}</h1>
 
-                <aside className="hidden 2xl:block sticky top-[130px]">
+                <aside className="hidden 2xl:block sticky top-[130px] self-start">
                     {isUserLoggedIn() && <div className="bg-white border border-[#e5e5e5] w-[290px] h-[300px] rounded-[12px] overflow-hidden">
                         <div className="bg-[#bababa] h-[130px] w-full" style={{ backgroundImage: `url(${banner})` }} />
                         <div className="px-[32px]">
@@ -84,7 +89,7 @@ export default function PublicacaoPage() {
                     </div>}
                 </aside>
 
-                <section aria-label="Publicação" className="flex flex-col gap-[24px] w-[778px] max-w-[960px]">
+                <section aria-label="Publicação" className="flex w-full min-w-0 max-w-[778px] flex-col gap-[24px]">
 
                     <Button onClick={() => navigate('/')}>
                         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
@@ -122,8 +127,8 @@ export default function PublicacaoPage() {
 
                 </section>
 
-                <aside className="hidden 2xl:flex sticky top-[-190px] font-poppins flex-col gap-[24px] text-[#3c4043]">
-                    <div className="bg-white flex flex-col gap-[12px] border w-[290px] h-[270px] p-[36px] rounded-[12px] border-[#e5e5e5]">
+                <aside className="hidden 2xl:flex self-stretch font-poppins flex-col gap-[24px] text-[#3c4043]">
+                    <div className="bg-white flex flex-col gap-[12px] border w-[290px] h-[270px] p-[36px] rounded-[12px] border-[#e5e5e5] shrink-0">
                         <span className="font-semibold"> O mural também é seu </span>
                         <p> Compartilhe avisos, eventos, oportunidades ou conteúdos que podem interessar à comunidade. </p>
                         <Button variant="cta" className="w-full mt-[8px]" onClick={() => { isUserLoggedIn() ? setIsPublicacaoOpen(true) : setIsLoginOpen(true) }}>
@@ -132,18 +137,20 @@ export default function PublicacaoPage() {
                         </Button>
                     </div>
 
-                    <Destaques dataPosts={publicacoes} />
+                    <div className="sticky top-[130px] self-start">
+                        <Destaques dataPosts={publicacoes} />
+                    </div>
                 </aside>
             </main>
 
             {isLoginOpen && (
-                <div className="fixed inset-0 flex justify-center items-center bg-black/50">
+                <div className={OVERLAY_SCREEN}>
                     <LoginForm ref={loginModalRef} onClickX={() => setIsLoginOpen(false)} onSucess={() => setTimeout(() => setIsLoginOpen(false), 3000)} />
                 </div>
             )}
 
             {isCadastroOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50">
+                <div className={OVERLAY_SCREEN}>
                     <CadastroForm
                         ref={cadastroModalRef}
                         onClickX={() => setIsCadastroOpen(false)} onSucess={() => setTimeout(() => setIsCadastroOpen(false), 3000)}
@@ -154,7 +161,7 @@ export default function PublicacaoPage() {
             )}
 
             {isPublicacaoOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50 p-[16px]">
+                <div className={OVERLAY_SCREEN}>
                     <PublicacaoForm
                         onClickX={() => setIsPublicacaoOpen(false)}
                         onSucess={() => { setIsPublicacaoOpen(false); window.location.reload() }}
@@ -168,7 +175,7 @@ export default function PublicacaoPage() {
             }
 
             {
-                isEditProfileOpen && <div className="fixed inset-0 z-10 bg-black/50 flex justify-center items-center">
+                isEditProfileOpen && <div className={OVERLAY_SCREEN}>
                     <EditProfileForm
                         onClickX={() => setIsEditProfileOpen(false)}
                         onClickApagarConta={() => { setIsEditProfileOpen(false), setIsApagarContaOpen(true) }}
@@ -177,7 +184,7 @@ export default function PublicacaoPage() {
             }
 
             {
-                isApagarContaOpen && <div className="fixed inset-0 z-10 bg-black/50 flex justify-center items-center">
+                isApagarContaOpen && <div className={OVERLAY_SHEET}>
                     <ApagarContaForm onClickX={() => { setIsApagarContaOpen(false), setIsEditProfileOpen(true) }} />
                 </div>
             }

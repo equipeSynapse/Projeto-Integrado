@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 
 export function InputSearch({ value, onChange, onClickX, placeholder = "Pesquisar por título ou usuário" }) {
     return (
-        <div role="search" className="relative flex items-center w-[400px]">
+        <div role="search" className="relative flex min-w-0 flex-1 items-center lg:max-w-[400px] lg:flex-none lg:w-[400px]">
             <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"

@@ -85,7 +85,7 @@ export default function LoginConta({ onClickX, onClickRegister, onClickEsqueciSe
 
   return (
 
-    <div ref={modalRef} role="dialog" tabIndex={-1} aria-modal="true" className="bg-white border border-[#e5e5e5] border-solid min-h-[550px] relative rounded-[16px] w-141 p-[31px]">
+    <div ref={modalRef} role="dialog" tabIndex={-1} aria-modal="true" className="bg-white border-0 lg:border border-[#e5e5e5] border-solid h-full min-h-0 lg:min-h-[550px] lg:h-auto relative rounded-none lg:rounded-[16px] w-full max-w-full lg:w-141 p-[31px] overflow-y-auto">
 
       <button type="button" onClick={onClickX} className="absolute cursor-pointer right-[31px] top-[31px] size-[24px]" aria-label="Fechar">
         <img alt="Fechar" src={closeIcon} className="block inset-0 max-w-none size-full" />

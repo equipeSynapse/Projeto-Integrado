@@ -37,7 +37,7 @@ export default function MinhasDenuncias({ onClose }) {
     }
 
     return (
-        <div ref={modalRef} tabIndex={-1} className="relative h-full w-[588px] flex flex-col rounded-tl-[12px] bg-white">
+        <div ref={modalRef} tabIndex={-1} className="relative h-full w-full max-w-full lg:w-[588px] flex flex-col rounded-none lg:rounded-tl-[12px] bg-white">
             
                 <div className="flex justify-between items-center p-[32px]">
                     <span className="text-[20px] font-semibold text-[#3C4043]"> Minhas Denúncias </span>

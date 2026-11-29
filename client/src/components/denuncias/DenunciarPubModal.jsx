@@ -61,7 +61,7 @@ export default function DenunciarPubModal({ pubId, onClickX }) {
     );
 
     if (enviada) return (
-        <div ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true" className="w-[564px] h-[800px] max-h-[95vh] flex flex-col bg-white rounded-[16px] p-[32px] font-poppins">
+        <div ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true" className="w-full h-full max-w-full lg:w-[564px] lg:h-[800px] max-h-full lg:max-h-[95vh] flex flex-col bg-white rounded-none lg:rounded-[16px] p-[32px] font-poppins overflow-y-auto">
             {cabecalho(<Check className="size-[48px] stroke-white" strokeWidth={2} aria-hidden="true" />, "Agradecemos o feedback!", "sucesso")}
             <p className="text-[16px] leading-[1.5] text-center text-[#3c4043] mt-[14px]">
                 Sua denúncia ajuda a manter o Mural SMD <br />seguro para todos e todas!
@@ -77,7 +77,7 @@ export default function DenunciarPubModal({ pubId, onClickX }) {
     );
 
     return (
-        <div ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true" className="w-[564px] max-h-[95vh] overflow-y-auto bg-white rounded-[16px] p-[32px] font-poppins">
+        <div ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true" className="w-full h-full max-w-full lg:w-[564px] max-h-full lg:max-h-[95vh] overflow-y-auto bg-white rounded-none lg:rounded-[16px] p-[32px] font-poppins">
             {cabecalho(<Megaphone className="size-[48px] stroke-white" />, <>Você quer denunciar <br />esta publicação?</>, "principal")}
 
             <fieldset className="mt-[32px] flex flex-col gap-[12px]">

@@ -14,6 +14,7 @@ import ExcluirPubModal from "./ExcluirPubModal";
 import Toast from "../toasts/Toast";
 import PublicacaoEditForm from "./PublicacaoForm/PubEditForm";
 import DenunciarPubModal from "../denuncias/DenunciarPubModal";
+import { OVERLAY_SCREEN, OVERLAY_SHEET } from "../../utils/overlayClasses";
 
 export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, titulo, descricao, link,
   email, telefone, anexo, qtdVisualizacoes, expiracao }) {
@@ -42,19 +43,19 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
     <div>
      {!excluida && 
       <article ref={cardRef} tabIndex="0" aria-label={`Publicação ${titulo}`} 
-        className="bg-white border border-[#e5e5e5] border-solid rounded-[16px] p-[20px] flex flex-col gap-[24px] items-start w-full md:w-[778px] mb-[24px] text-[14px] font-poppins"
+        className="bg-white border border-[#e5e5e5] border-solid rounded-[16px] p-[16px] sm:p-[20px] flex flex-col gap-[24px] items-start w-full max-w-full mb-[24px] text-[14px] font-poppins overflow-hidden"
       >
-        <div className="w-full flex justify-between items-start">
-          <div className="flex gap-[12px]">
-            <div aria-hidden="true" className={`bg-destaque size-[40px] rounded-[50px] flex items-center justify-center [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat`}> {autor[0].toUpperCase()} </div>
-            <div tabIndex={0} className="flex flex-col justify-between">
+        <div className="w-full flex flex-wrap justify-between items-start gap-3">
+          <div className="flex min-w-0 flex-1 gap-[12px]">
+            <div aria-hidden="true" className={`bg-destaque size-[40px] shrink-0 rounded-[50px] flex items-center justify-center [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat`}> {autor[0].toUpperCase()} </div>
+            <div tabIndex={0} className="flex min-w-0 flex-col justify-between">
               <span className="font-medium"> {autor} </span>
-              <span role="text" aria-label={`Publicado ${timestampMsg(new Date(), new Date(criadoEm))}`}> {categoria.map((c, i) => c + ' · ')} Publicado {timestampMsg(new Date(), new Date(criadoEm))} </span>
+              <span role="text" aria-label={`Publicado ${timestampMsg(new Date(), new Date(criadoEm))}`} className="break-words"> {categoria.map((c, i) => c + ' · ')} Publicado {timestampMsg(new Date(), new Date(criadoEm))} </span>
             </div>
           </div>
 
-          <div className="relative flex gap-[24px] items-center">
-            <div className="px-[12px] py-[6px] bg-[#FFF7EE] font-medium text-[12px] text-[#AA5C09] rounded-[50px]"> Expira em {new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(expiracao))} </div>
+          <div className="relative flex shrink-0 gap-2 sm:gap-[24px] items-center">
+            <div className="px-[10px] sm:px-[12px] py-[6px] bg-[#FFF7EE] font-medium text-[11px] sm:text-[12px] text-[#AA5C09] rounded-[50px] whitespace-nowrap"> Expira em {new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(expiracao))} </div>
             {isUserLoggedIn() && <button onClick={() => setThreeDotsClicked(!threeDotsClicked)} aria-label={`Mais opções para publicação ${titulo}`}>
               <Ellipsis/>
             </button>}
@@ -151,12 +152,12 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
       </article>}
 
       {denunciarClicked &&
-        <div className="bg-black/50 fixed z-2 h-full inset-0 flex items-center justify-center">
+        <div className={OVERLAY_SCREEN}>
           <DenunciarPubModal pubId={id} onClickX={() => setDenunciarClicked(false)} />
         </div>}
       
        {editarClicked &&
-        <div className="bg-black/50 fixed z-2 h-full inset-0 flex items-center justify-center">
+        <div className={OVERLAY_SCREEN}>
           <PublicacaoEditForm dadosPub={{id, titulo, descricao, categoria, expiracao, email, telefone, link, imagem, anexo}}
             onClickX={() => setEditarClicked(false)}
             onSucess={() => { setEditarClicked(false); window.location.reload() }}
@@ -164,7 +165,7 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
         </div>}
 
       {excluirClicked &&
-        <div className="bg-black/50 fixed z-2 h-full inset-0 flex items-center justify-center">
+        <div className={OVERLAY_SHEET}>
           <ExcluirPubModal pubId={id} 
             onSucesso={() => { setExcluirClicked(false), setToastSucessoExclusao(true), setThreeDotsClicked(false), setExcluida(true) }} 
             onClickX={() => setExcluirClicked(false)} 

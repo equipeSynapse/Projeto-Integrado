@@ -92,7 +92,7 @@ export function EditProfileForm({ onClickX, onClickApagarConta }) {
                     <button className="size-[20px] md:size-[24px] order-first md:hidden" onClick={onClickX} aria-label="Voltar e fechar a edição de perfil"> <ChevronLeft /> </button>
                     <h2 className="text-[24px] md:text-[24px] font-semibold font-bricolage"> Gerenciar Perfil </h2>
                     <button className="size-[20px] md:size-[24px] hidden md:block" onClick={onClickX} aria-label='Fechar modal de edição de perfil'>
-                        <img src={closeIcon} />
+                        <img src={closeIcon} alt="" />
                     </button>
                 </div>
 

@@ -6,8 +6,16 @@ import DenunciaBlock from "./DenunciaBlock";
 import { excluirDenuncia } from "../../services/denuncias/excluirDenuncia";
 import error404 from "../../assets/illustrations/404 error.png"
 
-export default function MinhasDenuncias({ onClose }) {
-    const [tabAtual, setTabAtual] = useState("Em análise");
+/**
+ * Para que serve: o modal "Minhas Denúncias", com as denúncias que o usuário fez, nas abas
+ *   "Em análise" e "Concluídas" (nas concluídas aparece o resultado e o motivo da decisão).
+ * Recebe: onClose() - fecha o modal; abaInicial - aba que abre selecionada (a notificação de
+ *   resultado abre em "Concluídas").
+ * Devolve: o modal com a lista de DenunciaBlock.
+ * Ligações: aberto pelo menu da conta e pela notificação de resultado, ambos no Header.jsx.
+ */
+export default function MinhasDenuncias({ onClose, abaInicial = "Em análise" }) {
+    const [tabAtual, setTabAtual] = useState(abaInicial);
     const [denuncias, setDenuncias] = useState([])
     const [pendentesExclusao, setPendentesExclusao] = useState([]);
 
@@ -40,7 +48,7 @@ export default function MinhasDenuncias({ onClose }) {
         <div ref={modalRef} tabIndex={-1} className="relative h-full w-[588px] flex flex-col rounded-tl-[12px] bg-white">
             
                 <div className="flex justify-between items-center p-[32px]">
-                    <span className="text-[20px] font-semibold text-[#3C4043]"> Minhas Denúncias </span>
+                    <h2 className="text-[20px] font-semibold text-[#3C4043]"> Minhas Denúncias </h2>
                     <button onClick={closeModalandExclude} aria-label='Fechar modal de denúncias'>
                         <X className="size-[24px] stroke-[#3C4043]" />
                     </button>
@@ -86,7 +94,7 @@ export default function MinhasDenuncias({ onClose }) {
                                 ))
                                 :
                                 <div className="w-full h-full flex flex-col justify-center items-center gap-[12px]">
-                                    <img src={error404}/>
+                                    <img src={error404} alt=""/>
                                     <span className="font-medium text-[24px] text-[#909090] w-[50%] text-center"> Nenhuma denúncia encontrada </span>
                                 </div>
 
@@ -102,7 +110,7 @@ export default function MinhasDenuncias({ onClose }) {
                                 ))
                                 :
                                 <div className="w-full h-full flex flex-col justify-center items-center gap-[12px]">
-                                    <img src={error404}/>
+                                    <img src={error404} alt=""/>
                                     <span className="font-medium text-[24px] text-[#909090] w-[50%] text-center"> Nenhuma denúncia encontrada </span>
                                 </div>
 

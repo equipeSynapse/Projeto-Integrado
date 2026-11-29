@@ -12,7 +12,7 @@ import mascararData from "../utils/mascararData";
 import { isValid, parse } from "date-fns";
 import validarData from "../utils/validarData";
 
-export default function useHeader({ className, showSearch, children, onClickEntre, onClickCadastro }) {
+export default function useHeader({ className, showSearch, searchPlaceholder, children, onClickEntre, onClickCadastro }) {
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -21,6 +21,7 @@ export default function useHeader({ className, showSearch, children, onClickEntr
 
     const [busca, setBusca] = useState("");
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+    const botaoCalendarioRef = useRef(null);
     const { dataInicio, setDataInicio, dataFim, setDataFim, ComponenteDate } = useDateRangePicker({ onClickX: () => { setIsCalendarOpen(false) } });
     const [dataInicioTexto, setDataInicioTexto] = useState("");
     const [dataFimTexto, setDataFimTexto] = useState("");
@@ -33,6 +34,19 @@ export default function useHeader({ className, showSearch, children, onClickEntr
 
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isMinhasDenunciasOpen, setIsMinhasDenunciasOpen] = useState(false);
+    const [abaMinhasDenuncias, setAbaMinhasDenuncias] = useState("Em análise");
+
+    // Esc fecha o calendário do período e devolve o foco ao botão que o abriu
+    useEffect(() => {
+        if (!isCalendarOpen) return;
+        const fecharComEsc = (e) => {
+            if (e.key !== "Escape") return;
+            setIsCalendarOpen(false);
+            botaoCalendarioRef.current?.focus();
+        };
+        window.addEventListener("keydown", fecharComEsc);
+        return () => window.removeEventListener("keydown", fecharComEsc);
+    }, [isCalendarOpen]);
 
     useEffect(() => {
         if (isUserLoggedIn()) {
@@ -51,11 +65,13 @@ export default function useHeader({ className, showSearch, children, onClickEntr
                 </a>
                 
                 <div className="relative flex items-center gap-6 w-full">
-                    <img src="/logo.svg" className="size-[40px]"/>
+                    <Link to="/" aria-label="Mural SMD, voltar para o início" className="shrink-0 rounded-[8px]">
+                        <img src="/logo.svg" alt="" className="size-[40px]"/>
+                    </Link>
                     {children}
                     {showSearch &&
                         <div className="flex gap-6">
-                            <InputSearch value={busca} onClickX={() => setBusca("")} onChange={(e) => { setBusca(e.target.value) }} />
+                            <InputSearch value={busca} placeholder={searchPlaceholder} onClickX={() => setBusca("")} onChange={(e) => { setBusca(e.target.value) }} />
 
                             <div className="flex items-center gap-2 border border-[#e5e5e5] px-[16px] rounded-[24px]">
                                 <span className="text-principal font-medium"> Período: </span>
@@ -127,14 +143,16 @@ export default function useHeader({ className, showSearch, children, onClickEntr
 
                 {isUserLoggedIn() ?
 
-                    <div className="flex items-center gap-[72px]">
-                        <nav className="flex gap-12">
-                            <Link to="/" className="group flex items-center gap-[12px]" aria-current={location.pathname === '/' ? 'page' : undefined}>
+                    <div className="flex items-center gap-[72px] self-stretch">
+                        <nav className="flex gap-12 h-full">
+                            <Link to="/" className="group relative h-full flex items-center gap-[12px]" aria-current={location.pathname === '/' ? 'page' : undefined}>
+                                {location.pathname === '/' && <span aria-hidden="true" className="absolute bottom-0 -left-[13px] -right-[13px] h-[4px] rounded-t-[4px] bg-principal" />}
                                 <Home className={`size-[20px] ${location.pathname === '/' ? 'stroke-[#39194F]' : 'stroke-[#6B6B6B] group-hover:stroke-black'}`} />
                                 <span className={`${location.pathname === '/' ? 'font-semibold text-[#39194F]' : 'font-medium text-[#6B6B6B] group-hover:text-black'}`}> Início </span>
                             </Link>
                             {isUserLoggedIn().email === "casmd@virtual.ufc.br" && 
-                            <Link to="/denuncias" className="group flex items-center gap-[12px]" aria-current={location.pathname === '/' ? 'page' : undefined}>
+                            <Link to="/denuncias" className="group relative h-full flex items-center gap-[12px]" aria-current={location.pathname === '/denuncias' ? 'page' : undefined}>
+                                {location.pathname === '/denuncias' && <span aria-hidden="true" className="absolute bottom-0 -left-[13px] -right-[13px] h-[4px] rounded-t-[4px] bg-principal" />}
                                 <Flag className={`size-[20px] ${location.pathname === '/denuncias' ? 'stroke-[#39194F]' : 'stroke-[#6B6B6B] group-hover:stroke-black'}`} />
                                 <span className={`${location.pathname === '/denuncias' ? 'font-semibold text-[#39194F]' : 'font-medium text-[#6B6B6B] group-hover:text-black'}`}> Denúncias </span>
                             </Link>}
@@ -173,7 +191,7 @@ export default function useHeader({ className, showSearch, children, onClickEntr
                                     </Link>
 
                                     <button
-                                        onClick={() => setIsMinhasDenunciasOpen(true)}
+                                        onClick={() => { setAbaMinhasDenuncias("Em análise"); setIsMinhasDenunciasOpen(true) }}
                                         className="p-[16px] w-full text-left flex items-center gap-[12px] hover:bg-[rgba(60,64,67,0.06)]"
                                     >
                                         <Megaphone className="stroke-[#363A3E] size-[16px]" />
@@ -199,13 +217,16 @@ export default function useHeader({ className, showSearch, children, onClickEntr
 
                 {isNotificacoesOpen &&
                     <div className="fixed inset-0 z-[100] flex justify-end items-center bg-black/50">
-                        <NotificacoesModal onClose={() => setIsNotificacoesOpen(false)} />
+                        <NotificacoesModal
+                            onClose={() => setIsNotificacoesOpen(false)}
+                            onAbrirMinhasDenuncias={() => { setAbaMinhasDenuncias("Concluídas"); setIsMinhasDenunciasOpen(true) }}
+                        />
                     </div>
                 }
 
                 {isMinhasDenunciasOpen &&
                     <div className="fixed inset-0 z-[100] flex justify-end items-center bg-black/50">
-                        <MinhasDenuncias onClose={() => setIsMinhasDenunciasOpen(false)} />
+                        <MinhasDenuncias abaInicial={abaMinhasDenuncias} onClose={() => setIsMinhasDenunciasOpen(false)} />
                     </div>
                 }
 

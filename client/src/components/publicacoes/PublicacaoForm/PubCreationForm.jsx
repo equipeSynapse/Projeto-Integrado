@@ -31,6 +31,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
     const [dados, setDados] = useState({ titulo: '', descricao: '', categorias: [], expiracao: '', email: '', telefone: '', link: '', imagem: '' })
     const [tocados, setTocados] = useState({})
     const [calendarioAberto, setCalendarioAberto] = useState(false)
+    const botaoCalendarioRef = useRef(null)
     const [tipoImagem, setTipoImagem] = useState('anexar')
     const [modeloSelecionado, setModeloSelecionado] = useState(null)
     const [imagem, setImagem] = useState(null)
@@ -127,7 +128,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
             <header className="bg-white border-b border-[#e5e5e5] p-[32px] flex items-center justify-between shrink-0">
                 <h2 className="text-[24px] font-semibold font-bricolage">Criar publicação</h2>
                 <button type="button" onClick={onClickX} aria-label='Fechar modal de criação de publicação' className="size-[24px] cursor-pointer">
-                    <img src={closeIcon} />
+                    <img src={closeIcon} alt="" />
                 </button>
             </header>
 
@@ -145,7 +146,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                     />
                 </Campo>
 
-                <Campo label={<span>Descrição <span className='text-atencao'>*</span></span>} htmlFor="descricao-pub" erro={erroVisivel('descricao')}>
+                <Campo label={<span>Conteúdo <span className='text-atencao'>*</span></span>} htmlFor="descricao-pub" erro={erroVisivel('descricao')}>
                     <textarea
                         id="descricao-pub"
                         value={dados.descricao}
@@ -153,7 +154,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                         aria-invalid={!!erroVisivel('descricao')}
                         onChange={alterar('descricao')}
                         onBlur={tocar('descricao')}
-                        placeholder="Descrição"
+                        placeholder="Conteúdo"
                         className={`${inputBase} ${borda(erroVisivel('descricao'))} h-[90px] p-[16px] leading-[1.5] resize-none`}
                     />
                 </Campo>
@@ -185,8 +186,8 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                             maxLength={10}
                             className={`${inputBase} ${borda(erroVisivel('expiracao'))} h-[48px] pl-[16px] pr-[48px] py-[10px]`}
                         />
-                        <button type="button" onClick={() => setCalendarioAberto((a) => !a)} aria-label="Escolher a data no calendário" aria-expanded={calendarioAberto} aria-haspopup="dialog" className="absolute right-[16px] top-1/2 -translate-y-1/2 cursor-pointer">
-                            <Calendar className="size-[16px]" />
+                        <button ref={botaoCalendarioRef} type="button" onClick={() => setCalendarioAberto((a) => !a)} aria-label="Escolher a data no calendário" aria-expanded={calendarioAberto} aria-haspopup="dialog" className="absolute right-[12px] top-1/2 -translate-y-1/2 p-[4px] cursor-pointer">
+                            <Calendar aria-hidden="true" className="size-[16px]" />
                         </button>
                         {calendarioAberto && (
                             <SeletorData
@@ -196,6 +197,8 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                                     setTocados((prev) => ({ ...prev, expiracao: true }))
                                     setCalendarioAberto(false)
                                 }}
+                                // Esc fecha só o calendário e devolve o foco ao botão dele
+                                onFechar={() => { setCalendarioAberto(false); botaoCalendarioRef.current?.focus() }}
                             />
                         )}
                     </div>
@@ -258,7 +261,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                 </Campo>
 
                 <div className="flex flex-col gap-[12px]">
-                    <span className="text-[14px] font-medium">Anexar arquivo</span>
+                    <span className="text-[14px] font-medium">Anexar PDF</span>
 
                     {anexo ?
                         <UploadedFile file={anexo} onClickTrash={() => setAnexo(null)} />

@@ -92,9 +92,9 @@ export default function LoginConta({ onClickX, onClickRegister, onClickEsqueciSe
       </button>
 
       <div className="flex flex-col gap-[14px] items-center text-center mt-[36px] mb-[40px]">
-        <p className="font-bricolage font-semibold leading-none text-[32px] text-black">
+        <h2 className="font-bricolage font-semibold leading-none text-[32px] text-black">
           Boas-vindas
-        </p>
+        </h2>
         <p className="font-poppins font-normal leading-[1.5] text-[#3c4043] text-[16px] max-w-[462px]">
           Use seu email institucional para entrar no Mural Colaborativo SMD.
         </p>
@@ -143,6 +143,7 @@ export default function LoginConta({ onClickX, onClickRegister, onClickEsqueciSe
             variant="cta"
             loading={isLoading}
             loadingText="Logando..."
+            aria-disabled={!isFormValid || undefined}
             className={`h-[48px] w-full rounded-[8px] cursor-pointer ${isFormValid && !isLoading ? "!bg-[#5B2B82] hover:!bg-[#482064]" : "!bg-[#C8B8D4] hover:!bg-[#C8B8D4]"}
             }`}
           >

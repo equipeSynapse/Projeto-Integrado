@@ -43,6 +43,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
     const [tocados, setTocados] = useState({})
 
     const [calendarioAberto, setCalendarioAberto] = useState(false)
+    const botaoCalendarioRef = useRef(null)
     const [tipoImagem, setTipoImagem] = useState('anexar')
     const [modeloSelecionado, setModeloSelecionado] = useState(null)
     const [imagem, setImagem] = useState(dadosPub.imagem)
@@ -130,11 +131,11 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
         <div ref={modalRef} aria-modal="true" role="dialog" tabIndex={-1} aria-label="Modal de Edição de Publicação" className="bg-[#fcfcfc] border border-[#e5e5e5] rounded-[16px] w-full max-w-[726px] max-h-[90vh] flex flex-col overflow-hidden font-poppins text-[#3c4043]">
             <header className="bg-white border-b border-[#e5e5e5] p-[32px] flex items-center justify-between shrink-0">
                 <h2 className="text-[24px] font-semibold font-bricolage">Editar publicação</h2>
-                <button type="button" onClick={onClickX} aria-label="Fechar modal de edição de publicação" className="size-[24px] cursor-pointer"><img src={closeIcon} /></button>
+                <button type="button" onClick={onClickX} aria-label="Fechar modal de edição de publicação" className="size-[24px] cursor-pointer"><img src={closeIcon} alt="" /></button>
             </header>
 
             <div className="flex flex-col gap-[24px] p-[32px] overflow-y-auto">
-                <Campo label="Título *" erro={erroVisivel('titulo')}>
+                <Campo label={<span className="flex items-center gap-[8px]">Título <span className='text-atencao'>*</span></span>} erro={erroVisivel('titulo')}>
                     <input
                         value={dados.titulo}
                         onChange={alterar('titulo')}
@@ -146,19 +147,19 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                     />
                 </Campo>
 
-                <Campo label="Descrição *" erro={erroVisivel('descricao')}>
+                <Campo label={<span className="flex items-center gap-[8px]">Conteúdo <span className='text-atencao'>*</span></span>} erro={erroVisivel('descricao')}>
                     <textarea
                         value={dados.descricao}
                         required
                         aria-invalid={!!erroVisivel('descricao')}
                         onChange={alterar('descricao')}
                         onBlur={tocar('descricao')}
-                        placeholder="Descrição"
+                        placeholder="Conteúdo"
                         className={`${inputBase} ${borda(erroVisivel('descricao'))} h-[90px] p-[16px] leading-[1.5] resize-none`}
                     />
                 </Campo>
 
-                <Campo label="Selecionar categoria *" erro={erroVisivel('categorias')}>
+                <Campo label={<span className="flex items-center gap-[8px]">Selecionar até duas categorias <span className='text-atencao'>*</span></span>} erro={erroVisivel('categorias')}>
                     <SeletorCategoria valor={dados.categorias} opcoes={CATEGORIAS} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
                 </Campo>
 
@@ -185,14 +186,15 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                             className={`${inputBase} ${borda(erroVisivel('expiracao'))} h-[48px] pl-[16px] pr-[48px] py-[10px]`}
                         />
                         <button
+                            ref={botaoCalendarioRef}
                             type="button"
                             onClick={() => setCalendarioAberto((a) => !a)}
                             aria-label="Escolher a data no calendário"
                             aria-expanded={calendarioAberto}
                             aria-haspopup="dialog"
-                            className="absolute right-[16px] top-1/2 -translate-y-1/2 cursor-pointer"
+                            className="absolute right-[12px] top-1/2 -translate-y-1/2 p-[4px] cursor-pointer"
                         >
-                            <Calendar className="size-[16px]" />
+                            <Calendar aria-hidden="true" className="size-[16px]" />
                         </button>
                         {calendarioAberto && (
                             <SeletorData
@@ -202,6 +204,8 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                                     setTocados((prev) => ({ ...prev, expiracao: true }))
                                     setCalendarioAberto(false)
                                 }}
+                                // Esc fecha só o calendário e devolve o foco ao botão dele
+                                onFechar={() => { setCalendarioAberto(false); botaoCalendarioRef.current?.focus() }}
                             />
                         )}
                     </div>
@@ -263,7 +267,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                 </Campo>
 
                 <div className="flex flex-col gap-[12px]">
-                    <span className="text-[14px] font-medium">Anexar arquivo</span>
+                    <span className="text-[14px] font-medium">Anexar PDF</span>
 
                     {anexo ?
                         <UploadedFile file={anexo} onClickTrash={() => setAnexo(null)} />

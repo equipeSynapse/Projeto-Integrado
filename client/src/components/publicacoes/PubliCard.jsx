@@ -165,7 +165,7 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
         </div>}
       
        {editarClicked &&
-        <div className="bg-black/50 fixed z-2 h-full inset-0 flex items-center justify-center">
+        <div className="bg-black/50 fixed z-20 h-full inset-0 flex items-center justify-center">
           <PublicacaoEditForm dadosPub={{id, titulo, descricao, categoria, expiracao, email, telefone, link, imagem, anexo}}
             onClickX={() => setEditarClicked(false)}
             onSucess={() => { setEditarClicked(false); window.location.reload() }}
@@ -173,7 +173,7 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
         </div>}
 
       {excluirClicked &&
-        <div className="bg-black/50 fixed z-2 h-full inset-0 flex items-center justify-center">
+        <div className="bg-black/50 fixed z-20 h-full inset-0 flex items-center justify-center">
           <ExcluirPubModal pubId={id} 
             onSucesso={() => { setExcluirClicked(false), setToastSucessoExclusao(true), setThreeDotsClicked(false), setExcluida(true) }} 
             onClickX={() => setExcluirClicked(false)} 

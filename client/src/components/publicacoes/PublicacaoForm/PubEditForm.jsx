@@ -14,10 +14,20 @@ import UploadedFile from './UploadedFile'
 import SeletorCategoria from './SeletorCategoria'
 import { editarPublicacao } from '../../../services/editarPublicacao'
 import closeModal from '../../../utils/closeModal'
+import modeloSistema from '../../../assets/illustrations/modelos/modelo_sistema.png'
+import modeloDesign from '../../../assets/illustrations/modelos/modelo_design.png'
+import modeloAudiovisual from '../../../assets/illustrations/modelos/modelo_audiovisual.png'
+import modeloJogo from '../../../assets/illustrations/modelos/modelo_jogo.png'
 
 // Valores do enum public.categoria no banco
 const CATEGORIAS = ['Avisos Administrativos', 'Bolsas', 'Comunidade', 'Divulgação', 'Estágios', 'Eventos']
 const MSG_OBRIGATORIO = 'Preencha este campo'
+const MODELOS_MURAL = [
+    { id: 'sistema', nome: 'Modelo Sistema', src: modeloSistema, filename: 'modelo_sistema.png' },
+    { id: 'design', nome: 'Modelo Design', src: modeloDesign, filename: 'modelo_design.png' },
+    { id: 'audiovisual', nome: 'Modelo Audiovisual', src: modeloAudiovisual, filename: 'modelo_audiovisual.png' },
+    { id: 'jogo', nome: 'Modelo Jogo', src: modeloJogo, filename: 'modelo_jogo.png' },
+]
 
 const inputBase = 'bg-white border border-solid font-poppins font-normal leading-none outline-none rounded-[8px] text-[14px] text-[#3c4043] w-full placeholder:text-[#909090]'
 
@@ -159,7 +169,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                     />
                 </Campo>
 
-                <Campo label={<span className="flex items-center gap-[8px]">Selecionar até duas categorias <span className='text-atencao'>*</span></span>} erro={erroVisivel('categorias')}>
+                <Campo label="Selecionar categoria *" erro={erroVisivel('categorias')}>
                     <SeletorCategoria valor={dados.categorias} opcoes={CATEGORIAS} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
                 </Campo>
 
@@ -227,7 +237,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                             <Dropzone formatos="JPG, JPEG ou PNG" aceitos={['image/jpeg', 'image/png']} arquivo={imagem} onArquivo={setImagem} />
                         : (
                             <div role="radiogroup" aria-label="Modelos do mural" className="grid grid-cols-2 gap-[12px]">
-                                {[0, 1, 2, 3].map((i) => (
+                                {MODELOS_MURAL.map((modelo, i) => (
                                     <button
                                         key={i}
                                         type="button"
@@ -235,9 +245,9 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                                         role="radio"
                                         aria-checked={modeloSelecionado === i}
                                         aria-label={`Modelo ${i + 1}`}
-                                        className="relative bg-[#e5e5e5] border-[1.5px] border-[#e5e5e5] rounded-[8px] h-[139px] flex items-center justify-center cursor-pointer"
+                                        style={{ backgroundImage: `url(${modelo.src})`}}
+                                        className="relative bg-cover border-[1.5px] border-[#e5e5e5] rounded-[8px] h-[139px] flex items-center justify-center cursor-pointer"
                                     >
-                                        <Image className="size-[32px] text-[#6B6B6B]" />
                                         <span aria-hidden="true" className={`absolute top-[10px] left-[10px] size-[22px] rounded-full border bg-white flex items-center justify-center ${modeloSelecionado === i ? 'border-[#3c4043]' : 'border-[#c4c4c4]'}`}>
                                             {modeloSelecionado === i && <span className="size-[12px] rounded-full bg-[#3c4043]" />}
                                         </span>

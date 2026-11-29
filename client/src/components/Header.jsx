@@ -60,7 +60,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
         dataInicio,
         dataFim,
         Header: (
-            <header aria-label="Cabeçalho do site" className={`w-full bg-white fixed z-2 h-[82px] border-b-1 border-[#e5e5e5] flex items-center px-30 justify-between font-poppins text-[14px] ${className} `}>
+            <header aria-label="Cabeçalho do site" className={`w-full bg-white fixed z-10 h-[82px] border-b-1 border-[#e5e5e5] flex items-center px-30 justify-between font-poppins text-[14px] ${className} `}>
                 <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-[16px] focus:top-[16px] focus:z-50 focus:bg-white focus:px-[16px] focus:py-[8px] focus:rounded-[8px] focus:shadow-lg focus:outline-2">
                     Pular para o conteúdo
                 </a>

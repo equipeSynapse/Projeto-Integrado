@@ -21,6 +21,7 @@ import digitalDivulgation from "../../assets/illustrations/Digital Divulgation.s
 import banner from "../../assets/illustrations/Banner.png"
 import { EditProfileForm } from "../../components/EditProfileForm";
 import ApagarContaForm from "../../components/ApagarContaForm";
+import pattern from "../../assets/illustrations/background.png"
 
 export default function HomePage() {
     const { busca, dataInicio, dataFim, Header } = useHeader({
@@ -89,10 +90,11 @@ export default function HomePage() {
     );
 
     return (
-        <div className="min-h-screen bg-[#F7F4EF]">
+        <div className="min-h-screen bg-[#F7F4EF] relative">
+            <div className="fixed inset-0 z-0" style={{backgroundImage: `url(${pattern})`}}/>
             {Header}
 
-            <main id="conteudo" tabIndex={-1} className="flex justify-center gap-[48px] px-[24px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
+            <main id="conteudo" tabIndex={-1} className="relative flex justify-center gap-[48px] px-[24px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
                 <h1 className="sr-only">Mural SMD: avisos, eventos e oportunidades da comunidade</h1>
 
                 <aside className="hidden 2xl:block sticky top-[130px]">
@@ -188,7 +190,7 @@ export default function HomePage() {
             )}
 
             {isCadastroOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50">
+                <div className="fixed inset-0 z-20 flex justify-center items-center bg-black/50">
                     <CadastroForm
                         ref={cadastroModalRef}
                         onClickX={() => setIsCadastroOpen(false)} onSucess={() => setTimeout(() => setIsCadastroOpen(false), 3000)}
@@ -199,7 +201,7 @@ export default function HomePage() {
             )}
 
             {isPublicacaoOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50 p-[16px]">
+                <div className="fixed inset-0 z-20 flex justify-center items-center bg-black/50 p-[16px]">
                     <PublicacaoForm
                         onClickX={() => setIsPublicacaoOpen(false)}
                         onSucess={() => { setIsPublicacaoOpen(false); window.location.reload() }}

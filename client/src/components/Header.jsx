@@ -191,8 +191,6 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                                         <span className="text-[#363A3E]"> Minha Conta </span>
                                     </Link>
 
-                                    <div className="w-full flex justify-center"> <hr aria-hidden="true" className="border border-[#e5e5e5] w-[84%]" /> </div>
-
                                     <button
                                         onClick={() => { setAbaMinhasDenuncias("Em análise"); setIsMinhasDenunciasOpen(true) }}
                                         className="p-[16px] w-full text-left flex items-center gap-[12px] hover:bg-[rgba(60,64,67,0.06)]"

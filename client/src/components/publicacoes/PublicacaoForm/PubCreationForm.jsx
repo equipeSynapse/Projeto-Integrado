@@ -146,7 +146,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                     />
                 </Campo>
 
-                <Campo label={<span>Descrição <span className='text-atencao'>*</span></span>} htmlFor="descricao-pub" erro={erroVisivel('descricao')}>
+                <Campo label={<span>Conteúdo <span className='text-atencao'>*</span></span>} htmlFor="descricao-pub" erro={erroVisivel('descricao')}>
                     <textarea
                         id="descricao-pub"
                         value={dados.descricao}
@@ -154,7 +154,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                         aria-invalid={!!erroVisivel('descricao')}
                         onChange={alterar('descricao')}
                         onBlur={tocar('descricao')}
-                        placeholder="Descrição"
+                        placeholder="Conteúdo"
                         className={`${inputBase} ${borda(erroVisivel('descricao'))} h-[90px] p-[16px] leading-[1.5] resize-none`}
                     />
                 </Campo>
@@ -261,7 +261,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                 </Campo>
 
                 <div className="flex flex-col gap-[12px]">
-                    <span className="text-[14px] font-medium">Anexar arquivo</span>
+                    <span className="text-[14px] font-medium">Anexar PDF</span>
 
                     {anexo ?
                         <UploadedFile file={anexo} onClickTrash={() => setAnexo(null)} />

@@ -135,7 +135,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
             </header>
 
             <div className="flex flex-col gap-[24px] p-[32px] overflow-y-auto">
-                <Campo label="Título *" erro={erroVisivel('titulo')}>
+                <Campo label={<span className="flex items-center gap-[8px]">Título <span className='text-atencao'>*</span></span>} erro={erroVisivel('titulo')}>
                     <input
                         value={dados.titulo}
                         onChange={alterar('titulo')}
@@ -147,19 +147,19 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                     />
                 </Campo>
 
-                <Campo label="Descrição *" erro={erroVisivel('descricao')}>
+                <Campo label={<span className="flex items-center gap-[8px]">Conteúdo <span className='text-atencao'>*</span></span>} erro={erroVisivel('descricao')}>
                     <textarea
                         value={dados.descricao}
                         required
                         aria-invalid={!!erroVisivel('descricao')}
                         onChange={alterar('descricao')}
                         onBlur={tocar('descricao')}
-                        placeholder="Descrição"
+                        placeholder="Conteúdo"
                         className={`${inputBase} ${borda(erroVisivel('descricao'))} h-[90px] p-[16px] leading-[1.5] resize-none`}
                     />
                 </Campo>
 
-                <Campo label="Selecionar categoria *" erro={erroVisivel('categorias')}>
+                <Campo label={<span className="flex items-center gap-[8px]">Selecionar até duas categorias <span className='text-atencao'>*</span></span>} erro={erroVisivel('categorias')}>
                     <SeletorCategoria valor={dados.categorias} opcoes={CATEGORIAS} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
                 </Campo>
 
@@ -267,7 +267,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                 </Campo>
 
                 <div className="flex flex-col gap-[12px]">
-                    <span className="text-[14px] font-medium">Anexar arquivo</span>
+                    <span className="text-[14px] font-medium">Anexar PDF</span>
 
                     {anexo ?
                         <UploadedFile file={anexo} onClickTrash={() => setAnexo(null)} />

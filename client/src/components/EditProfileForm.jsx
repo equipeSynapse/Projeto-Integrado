@@ -9,6 +9,7 @@ import { atualizarPerfil } from '../services/atualizarPerfil';
 import closeModal from '../utils/closeModal';
 import Button from './Button';
 import capa from "../assets/illustrations/Capa.png"
+import { mapLetterColor } from '../utils/corMoldura';
 
 export function EditProfileForm({ onClickX, onClickApagarConta }) {
     const modalRef = useRef(null)
@@ -26,6 +27,8 @@ export function EditProfileForm({ onClickX, onClickApagarConta }) {
         confirmarSenhaNova: ""
     });
     const [erroServidor, setErroServidor] = useState("");
+
+    const usuario = isUserLoggedIn().usuario;
 
     const passwordsMismatch = formData.confirmarSenhaNova.length > 0 && formData.confirmarSenhaNova !== formData.senhaNova;
     const isInputsEmpty = labelTab === "Conta" ? !(formData.nomeCompleto && formData.nomeUsuario) :
@@ -106,7 +109,10 @@ export function EditProfileForm({ onClickX, onClickApagarConta }) {
                 <div className='md:h-[580px] overflow-y-auto scrollbar-none'>
                     <div className='relative mb-[48px] md:mb-[80px]'>
                         <div className="bg-gray-400 h-[96px] w-full h-[124px] md:h-[210px] bg-no-repeat bg-cover bg-center" style={{ backgroundImage: `url(${capa})` }} />
-                        <div className="flex items-center justify-center bg-destaque size-[110px] md:size-[160px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat absolute left-6 md:left-8 bottom-[-48px] md:bottom-[-72px]">
+                        <div 
+                            className="flex items-center justify-center bg-destaque size-[110px] md:size-[160px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat absolute left-6 md:left-8 bottom-[-48px] md:bottom-[-72px]"
+                            style={{backgroundColor: mapLetterColor[usuario[0].toLowerCase()].bg, color: mapLetterColor[usuario[0].toLowerCase()].text}}
+                        >
                             <span className='text-[80px] font-poppins'> {isUserLoggedIn().usuario[0].toUpperCase()} </span>
                         </div>
                     </div>

@@ -33,6 +33,7 @@ export default function PublicacaoPage() {
 
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
     const [isApagarContaOpen, setIsApagarContaOpen] = useState(false);
+    
 
     const { Header } = useHeader({ onClickEntre: () => setIsLoginOpen(true), onClickCadastro: () => setIsCadastroOpen(true) })
 

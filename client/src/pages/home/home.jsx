@@ -16,6 +16,7 @@ import digitalMarket from "../../assets/illustrations/Digital Marketing.svg"
 import BusinessDeal from "../../assets/illustrations/Business Deal.svg"
 import WomanFinding from "../../assets/illustrations/Woman finding something.svg"
 import BusinessIdea from "../../assets/illustrations/Business Idea.svg"
+import grafismoBemVindos from "../../assets/illustrations/bem-vindos.png"
 import Dialogue from "../../assets/illustrations/Dialogue.svg"
 import digitalDivulgation from "../../assets/illustrations/Digital Divulgation.svg"
 import banner from "../../assets/illustrations/Banner.png"
@@ -100,8 +101,8 @@ export default function HomePage() {
             <main id="conteudo" tabIndex={-1} className="relative flex justify-center gap-[48px] px-[24px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
                 <h1 className="sr-only">Mural SMD: avisos, eventos e oportunidades da comunidade</h1>
 
-                <aside className="hidden 2xl:block sticky top-[130px]">
-                    {isUserLoggedIn() && <div className="bg-white border border-[#e5e5e5] w-[290px] rounded-[12px] overflow-hidden">
+                <aside className="hidden 2xl:block" style={{position: isUserLoggedIn() && "sticky", top: isUserLoggedIn() && "130px"}}>
+                    {isUserLoggedIn() ? <div className="bg-white border border-[#e5e5e5] w-[290px] rounded-[12px] overflow-hidden">
                         <div className="bg-[#bababa] h-[130px] w-full" style={{ backgroundImage: `url(${banner})` }} />
                         <div className="px-[32px]">
                             <div 
@@ -121,7 +122,9 @@ export default function HomePage() {
                                 <p className="text-[14px] text-[#3C4043]"> {isUserLoggedIn().bio} </p>
                             </div>
                         </div>
-                    </div>}
+                    </div>:
+                    <img src={grafismoBemVindos}/>
+                    }
                 </aside>
 
                 <div className="flex flex-col gap-[24px] max-w-[960px]">

@@ -22,6 +22,7 @@ import banner from "../../assets/illustrations/Banner.png"
 import { EditProfileForm } from "../../components/EditProfileForm";
 import ApagarContaForm from "../../components/ApagarContaForm";
 import pattern from "../../assets/illustrations/background.png"
+import { mapLetterColor } from "../../utils/corMoldura";
 
 export default function HomePage() {
     const { busca, dataInicio, dataFim, Header } = useHeader({
@@ -29,6 +30,8 @@ export default function HomePage() {
         onClickEntre: () => setIsLoginOpen(true),
         onClickCadastro: () => setIsCadastroOpen(true)
     })
+
+    const usuario = isUserLoggedIn().usuario;
 
     const [publicacoes, setPublicacoes] = useState([]);
 
@@ -101,7 +104,10 @@ export default function HomePage() {
                     {isUserLoggedIn() && <div className="bg-white border border-[#e5e5e5] w-[290px] rounded-[12px] overflow-hidden">
                         <div className="bg-[#bababa] h-[130px] w-full" style={{ backgroundImage: `url(${banner})` }} />
                         <div className="px-[32px]">
-                            <div className="relative flex justify-center items-center top-[-42px] bg-destaque size-[80px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat">
+                            <div 
+                                style={{backgroundColor: mapLetterColor[usuario[0].toLowerCase()].bg, color: mapLetterColor[usuario[0].toLowerCase()].text}}
+                                className="relative flex justify-center items-center top-[-42px] bg-destaque size-[80px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat"
+                            >
                                 <span className="text-[32px] font-medium text-[#073061]"> {isUserLoggedIn().usuario[0].toUpperCase()}</span>
                             </div>
 

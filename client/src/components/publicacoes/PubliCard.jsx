@@ -14,6 +14,7 @@ import ExcluirPubModal from "./ExcluirPubModal";
 import Toast from "../toasts/Toast";
 import PublicacaoEditForm from "./PublicacaoForm/PubEditForm";
 import DenunciarPubModal from "../denuncias/DenunciarPubModal";
+import { mapLetterColor } from "../../utils/corMoldura";
 
 /**
  * Para que serve: o cartão de uma publicação, como aparece no feed e na página da publicação.
@@ -45,7 +46,6 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
   const [excluirClicked, setExcluirClicked] = useState(false)
   const [excluida, setExcluida] = useState(false)
   const [denunciarClicked, setDenunciarClicked] = useState(false)
-
   const [toastSucessoExclusao, setToastSucessoExclusao] = useState(false);
 
   return (
@@ -56,7 +56,7 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
       >
         <div className="w-full flex justify-between items-start">
           <div className="flex gap-[12px]">
-            <div aria-hidden="true" className={`bg-destaque size-[40px] rounded-[50px] flex items-center justify-center [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat`}> {autor[0].toUpperCase()} </div>
+            <div aria-hidden="true" style={{backgroundColor: mapLetterColor[autor[0].toLowerCase()].bg, color: mapLetterColor[autor[0].toLowerCase()].text}} className={`size-[40px] rounded-[50px] flex items-center justify-center [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat`}> {autor[0].toUpperCase()} </div>
             <div tabIndex={0} className="flex flex-col justify-between">
               <span className="font-medium"> {autor} </span>
               <span role="text" aria-label={`Publicado ${timestampMsg(new Date(), new Date(criadoEm))}`}> {categoria.map((c, i) => c + ' · ')} Publicado {timestampMsg(new Date(), new Date(criadoEm))} </span>

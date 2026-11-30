@@ -25,7 +25,7 @@ export default function Destaques({ dataPosts }) {
                             className="border border-x-0 border-b-0 border-t-[#e5e5e5] py-[16px] hover:cursor-pointer"
                         >
                             <div className="flex gap-[14px] text-[14px]">
-                                <div className="bg-destaque aspect-square font-medium flex items-center justify-center size-[40px] [mask-image:url(assets/Molde.svg)] [mask-size:contain]"> SS </div>
+                                <div className="bg-destaque aspect-square font-medium flex items-center justify-center size-[40px] [mask-image:url(assets/Molde.svg)] [mask-size:contain]"> S </div>
                                 <div className="flex flex-col items-start w-[150px]">
                                     <span className="font-medium"> Secretaria SMD </span>
                                     <span className="text-[#6B6B6B] text-[12px]"> Publicado {timestampMsg(new Date(), new Date(d.criado_em), true)}</span>

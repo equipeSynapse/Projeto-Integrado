@@ -11,6 +11,7 @@ import { getNotificacoes } from "../services/notificacoes/obterNotificacoes";
 import mascararData from "../utils/mascararData";
 import { isValid, parse } from "date-fns";
 import validarData from "../utils/validarData";
+import { mapLetterColor } from "../utils/corMoldura";
 
 export default function useHeader({ className, showSearch, searchPlaceholder, children, onClickEntre, onClickCadastro }) {
     const navigate = useNavigate();
@@ -32,6 +33,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
         setDataFimTexto("");
     };
 
+    const usuario = isUserLoggedIn().usuario;
 
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isMinhasDenunciasOpen, setIsMinhasDenunciasOpen] = useState(false);
@@ -174,8 +176,9 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                                     aria-label={`Menu da conta de ${isUserLoggedIn().usuario}`} 
                                     aria-expanded={isUserMenuOpen} 
                                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)} 
+                                    style={{backgroundColor: mapLetterColor[usuario[0].toLowerCase()].bg, color: mapLetterColor[usuario[0].toLowerCase()].text}}
                                     className="flex justify-center items-center bg-destaque size-[50px] rounded-[50px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat">
-                                    <span aria-hidden="true" className="text-[20px] font-medium text-[#073061]"> {isUserLoggedIn().usuario[0].toUpperCase()} </span>
+                                    <span aria-hidden="true" className="text-[20px] font-medium"> {isUserLoggedIn().usuario[0].toUpperCase()} </span>
                                 </button>
                             </div>
                             

@@ -39,8 +39,8 @@ export const emailRedefinicaoSenhaTemplate = (link) => `
                     </tr>
 
                     <tr>
-                        <td align="center" cellpadding="0" style="background-color: #e0e0e0; height: 260px;">
-                            Grafismos
+                        <td align="center" cellpadding="0" 
+                            style="background-color: #e0e0e0; height: 330px; background-image: url('https://res.cloudinary.com/pd0qsdzf/image/upload/v1796064264/grafismo-email.svg'); background-repeat: no-repeat; background-size: cover; background-position: center">
                         </td>
                     </tr>
 

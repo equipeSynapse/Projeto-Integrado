@@ -8,7 +8,7 @@ import isUserLoggedIn from '../utils/auth';
 import { atualizarPerfil } from '../services/atualizarPerfil';
 import closeModal from '../utils/closeModal';
 import Button from './Button';
-import capa from "../assets/illustrations/Capa.png"
+import capa from "../assets/illustrations/Capa.svg"
 import { mapLetterColor } from '../utils/corMoldura';
 
 export function EditProfileForm({ onClickX, onClickApagarConta }) {

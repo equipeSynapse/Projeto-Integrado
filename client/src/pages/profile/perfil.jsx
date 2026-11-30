@@ -12,6 +12,7 @@ import Toast from "../../components/toasts/Toast";
 import banner from "../../assets/illustrations/Capa.svg";
 import pattern from "../../assets/illustrations/background.png";
 import error404 from "../../assets/illustrations/404 error.png";
+import { mapLetterColor } from "../../utils/corMoldura";
 
 export default function PerfilPage() {
     const { busca, dataInicio, dataFim, Header } = useHeader({
@@ -71,7 +72,10 @@ export default function PerfilPage() {
                         />
                         <div className="px-[32px] md:px-[40px] pb-[32px]">
                             <div className="flex w-full justify-between items-start">
-                                <div className="relative flex justify-center items-center mt-[-75px] bg-destaque size-[150px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat">
+                                <div 
+                                    style={{backgroundColor: mapLetterColor[user?.usuario?.[0].toLowerCase()].bg, color: mapLetterColor[user?.usuario?.[0].toLowerCase()].text}}
+                                    className="relative flex justify-center items-center mt-[-75px] size-[150px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat"
+                                >
                                     <span className="text-[64px] font-medium text-[#073061]">
                                         {user?.usuario?.[0]?.toUpperCase()}
                                     </span>

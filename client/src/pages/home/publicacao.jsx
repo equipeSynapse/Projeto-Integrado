@@ -13,9 +13,10 @@ import PublicacaoForm from "../../components/publicacoes/PublicacaoForm/PubCreat
 import Toast from "../../components/toasts/Toast";
 import ApagarContaForm from "../../components/ApagarContaForm";
 import { EditProfileForm } from "../../components/EditProfileForm";
-import banner from "../../assets/illustrations/Banner.png"
+import banner from "../../assets/illustrations/Capa.svg"
 import pattern from "../../assets/illustrations/background.png"
 import { mapLetterColor } from "../../utils/corMoldura";
+import grafismoBemVindos from "../../assets/illustrations/bem-vindos.png"
 
 export default function PublicacaoPage() {
 
@@ -33,7 +34,8 @@ export default function PublicacaoPage() {
 
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
     const [isApagarContaOpen, setIsApagarContaOpen] = useState(false);
-    
+
+    const usuario = isUserLoggedIn().usuario;
 
     const { Header } = useHeader({ onClickEntre: () => setIsLoginOpen(true), onClickCadastro: () => setIsCadastroOpen(true) })
 
@@ -61,17 +63,20 @@ export default function PublicacaoPage() {
 
     return (
         <div className="min-h-screen bg-[#F7F4EF] relative">
-            <div className="fixed inset-0 z-0" style={{backgroundImage: `url(${pattern})`}}/>
+            <div className="fixed inset-0 z-0" style={{ backgroundImage: `url(${pattern})` }} />
             {Header}
 
             <main id="conteudo" tabIndex={-1} className="relative flex justify-center gap-[48px] px-[60px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
                 <h1 className="sr-only">{publicacao[0] ? `Publicação: ${publicacao[0].titulo}` : "Publicação"}</h1>
 
                 <aside aria-label="Seu perfil" className="hidden 2xl:block sticky top-[130px]">
-                    {isUserLoggedIn() && <div className="bg-white border border-[#e5e5e5] w-[290px] h-[300px] rounded-[12px] overflow-hidden">
-                        <div className="bg-[#bababa] h-[130px] w-full" style={{ backgroundImage: `url(${banner})` }} />
+                    {isUserLoggedIn() ? <div className="bg-white border border-[#e5e5e5] w-[290px] rounded-[12px] overflow-hidden">
+                        <div className="bg-[#bababa] h-[130px] w-full bg-cover bg-center" style={{ backgroundImage: `url(${banner})` }} />
                         <div className="px-[32px]">
-                            <div className="relative flex justify-center items-center top-[-42px] bg-destaque size-[80px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat">
+                            <div
+                                style={{ backgroundColor: mapLetterColor[usuario[0].toLowerCase()].bg, color: mapLetterColor[usuario[0].toLowerCase()].text }}
+                                className="relative flex justify-center items-center top-[-42px] bg-destaque size-[80px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat"
+                            >
                                 <span className="text-[32px] font-medium text-[#073061]"> {isUserLoggedIn().usuario[0].toUpperCase()}</span>
                             </div>
 
@@ -85,7 +90,9 @@ export default function PublicacaoPage() {
                                 <p className="text-[14px] text-[#3C4043]"> {isUserLoggedIn().bio} </p>
                             </div>
                         </div>
-                    </div>}
+                    </div> :
+                        <img src={grafismoBemVindos} />
+                    }
                 </aside>
 
                 <section aria-label="Publicação" className="flex flex-col gap-[24px] w-[778px] max-w-[960px]">

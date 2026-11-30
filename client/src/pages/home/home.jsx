@@ -19,7 +19,7 @@ import BusinessIdea from "../../assets/illustrations/Business Idea.svg"
 import grafismoBemVindos from "../../assets/illustrations/bem-vindos.png"
 import Dialogue from "../../assets/illustrations/Dialogue.svg"
 import digitalDivulgation from "../../assets/illustrations/Digital Divulgation.svg"
-import banner from "../../assets/illustrations/Banner.png"
+import banner from "../../assets/illustrations/Capa.svg"
 import { EditProfileForm } from "../../components/EditProfileForm";
 import ApagarContaForm from "../../components/ApagarContaForm";
 import pattern from "../../assets/illustrations/background.png"
@@ -103,7 +103,7 @@ export default function HomePage() {
 
                 <aside className="hidden 2xl:block" style={{position: isUserLoggedIn() && "sticky", top: isUserLoggedIn() && "130px"}}>
                     {isUserLoggedIn() ? <div className="bg-white border border-[#e5e5e5] w-[290px] rounded-[12px] overflow-hidden">
-                        <div className="bg-[#bababa] h-[130px] w-full" style={{ backgroundImage: `url(${banner})` }} />
+                        <div className="bg-[#bababa] h-[130px] w-full bg-cover bg-center" style={{ backgroundImage: `url(${banner})` }} />
                         <div className="px-[32px]">
                             <div 
                                 style={{backgroundColor: mapLetterColor[usuario[0].toLowerCase()].bg, color: mapLetterColor[usuario[0].toLowerCase()].text}}
@@ -224,7 +224,7 @@ export default function HomePage() {
             }
 
             {toastMessage &&
-                <Toast titulo="Boas-vindas ao Mural SMD!" mensagem="Seu login foi realizado com sucesso." onClose={() => setToastMessage(false)} />
+                <Toast comIcone titulo="Boas-vindas ao Mural SMD!" mensagem="Seu login foi realizado com sucesso." onClose={() => setToastMessage(false)} />
             }
 
             {

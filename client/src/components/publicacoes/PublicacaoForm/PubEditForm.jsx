@@ -54,8 +54,17 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
 
     const [calendarioAberto, setCalendarioAberto] = useState(false)
     const botaoCalendarioRef = useRef(null)
-    const [tipoImagem, setTipoImagem] = useState('anexar')
-    const [modeloSelecionado, setModeloSelecionado] = useState(null)
+    const modeloInicialIndex = MODELOS_MURAL.findIndex(
+        (modelo) => modelo.id === dadosPub.imagem?.modelo
+    )
+
+    const [tipoImagem, setTipoImagem] = useState(
+        modeloInicialIndex !== -1 ? 'modelos' : 'anexar'
+    )
+
+    const [modeloSelecionado, setModeloSelecionado] = useState(
+        modeloInicialIndex !== -1 ? modeloInicialIndex : null
+    )
     const [imagem, setImagem] = useState(dadosPub.imagem)
     const [anexo, setAnexo] = useState(dadosPub.anexo)
     const [enviando, setEnviando] = useState(false)
@@ -69,7 +78,19 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
         return dados[k] !== inicial[k]
     })
 
-    const mudouArquivos = imagem !== dadosPub.imagem || anexo !== dadosPub.anexo
+    const imagemMudou = (() => {
+        if (tipoImagem === 'modelos') {
+            if (modeloSelecionado === null) return false
+
+            const modeloId = MODELOS_MURAL[modeloSelecionado].id
+
+            return modeloId !== (dadosPub.imagem?.modelo ?? null)
+        }
+
+        return imagem !== dadosPub.imagem
+    })()
+
+    const mudouArquivos = imagemMudou || anexo !== dadosPub.anexo
 
     const houveMudanca = mudouCampos || mudouArquivos
 
@@ -108,7 +129,9 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
 
     async function handleSubmit() {
         if (!formValido || enviando) return
+
         setEnviando(true)
+
         try {
             const formPub = new FormData()
 
@@ -121,17 +144,39 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
             if (dados.telefone) formPub.append('telefone', dados.telefone)
             if (dados.link) formPub.append('link', dados.link)
 
-            if (imagem instanceof File) formPub.append('imagem', imagem)
-            else if (!imagem && inicial.imagem) formPub.append('remover_imagem', 'true')
+            // Imagem de destaque
+            if (tipoImagem === 'modelos' && modeloSelecionado !== null) {
+                const modeloId = MODELOS_MURAL[modeloSelecionado].id
+                formPub.append('modelo', modeloId)
 
-            if (anexo instanceof File) formPub.append('anexo', anexo)
-            else if (!anexo && inicial.anexo) formPub.append('remover_anexo', 'true')
+            } else if (tipoImagem === 'anexar') {
+                if (imagem instanceof File) {
+                    formPub.append('imagem', imagem)
+                } else if (!imagem && inicial.imagem) {
+                    formPub.append('remover_imagem', 'true')
+                }
+            }
+
+            // Anexo PDF
+            if (anexo instanceof File) {
+                formPub.append('anexo', anexo)
+            } else if (!anexo && inicial.anexo) {
+                formPub.append('remover_anexo', 'true')
+            }
 
             await editarPublicacao(dadosPub.id, formPub)
+
             onSucess?.()
+
         } catch (error) {
-            onErro?.(error.response?.data?.mensagem || error.response?.data?.error || 'Não foi possível criar a publicação.')
+            onErro?.(
+                error.response?.data?.mensagem ||
+                error.response?.data?.error ||
+                'Não foi possível editar a publicação.'
+            )
+
             console.log(error)
+
         } finally {
             setEnviando(false)
         }
@@ -173,16 +218,16 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                     <SeletorCategoria valor={dados.categorias} opcoes={CATEGORIAS} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
                 </Campo>
 
-                <Campo 
-                    htmlFor="expiracao-pub" 
+                <Campo
+                    htmlFor="expiracao-pub"
                     label={<span className="flex items-center gap-[8px]">Exibir até... <span className='text-atencao'>*</span>
-                    <CircleHelp className="size-[14px] hover:cursor-pointer" onMouseEnter={() => setIsExpirIconHover(true)} 
-                    onMouseLeave={() => setIsExpirIconHover(false)}/></span>} erro={erroVisivel('expiracao')}
+                        <CircleHelp className="size-[14px] hover:cursor-pointer" onMouseEnter={() => setIsExpirIconHover(true)}
+                            onMouseLeave={() => setIsExpirIconHover(false)} /></span>} erro={erroVisivel('expiracao')}
                 >
                     {isExpirIconHover && <div className="z-2 absolute top-[24px] left-[0px] w-[300px] p-[8px] rounded-[8px] bg-[#3c4043] text-white text-center">
                         <span className="text-[14px]"> A publicação será exibida até a data de validade definida. </span>
-                    </div>}                    
-                    
+                    </div>}
+
                     <div className="relative w-full">
                         <input
                             value={dados.expiracao}
@@ -228,7 +273,11 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                 <div className="flex flex-col gap-[12px]">
                     <span id="rotulo-imagem-destaque" className="text-[14px] font-medium">Imagem de destaque</span>
                     <div role="radiogroup" aria-labelledby="rotulo-imagem-destaque" className="flex gap-[24px]">
-                        <Radio label="Anexar imagem" checked={tipoImagem === 'anexar'} onClick={() => setTipoImagem('anexar')} />
+                       <Radio label="Anexar imagem" checked={tipoImagem === 'anexar'} onClick={() => {
+                                setTipoImagem('anexar')
+                                if (imagem?.modelo) setImagem(null)
+                            }}
+                        />
                         <Radio label="Modelos do mural" checked={tipoImagem === 'modelos'} onClick={() => setTipoImagem('modelos')} />
                     </div>
                     {tipoImagem === 'anexar' ?
@@ -245,7 +294,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                                         role="radio"
                                         aria-checked={modeloSelecionado === i}
                                         aria-label={`Modelo ${i + 1}`}
-                                        style={{ backgroundImage: `url(${modelo.src})`}}
+                                        style={{ backgroundImage: `url(${modelo.src})` }}
                                         className="relative bg-cover border-[1.5px] border-[#e5e5e5] rounded-[8px] h-[139px] flex items-center justify-center cursor-pointer"
                                     >
                                         <span aria-hidden="true" className={`absolute top-[10px] left-[10px] size-[22px] rounded-full border bg-white flex items-center justify-center ${modeloSelecionado === i ? 'border-[#3c4043]' : 'border-[#c4c4c4]'}`}>

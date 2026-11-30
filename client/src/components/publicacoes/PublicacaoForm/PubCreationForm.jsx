@@ -120,6 +120,27 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
             if (dados.link) formPub.append('link', dados.link)
 
             if (tipoImagem === 'anexar' && imagem) formPub.append('imagem', imagem)
+                
+            if (tipoImagem === 'modelos' && modeloSelecionado !== null) {
+                const modelo = MODELOS_MURAL[modeloSelecionado]
+
+                // Transforma o asset importado em um arquivo File
+                const resposta = await fetch(modelo.src)
+                const blob = await resposta.blob()
+
+                const arquivoModelo = new File(
+                    [blob],
+                    modelo.filename,
+                    { type: blob.type || 'image/png' }
+                )
+
+                // Envia o identificador do modelo
+                formPub.append('modelo', modelo.id)
+
+                // Envia o arquivo normalmente
+                formPub.append('imagem', arquivoModelo)
+            }
+
             if (anexo) formPub.append('anexo', anexo)
             console.log(imagem, tipoImagem)
 
@@ -173,16 +194,16 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                     <SeletorCategoria id="categoria-pub" valor={dados.categorias} opcoes={CATEGORIAS} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
                 </Campo>
 
-                <Campo 
-                    htmlFor="expiracao-pub" 
+                <Campo
+                    htmlFor="expiracao-pub"
                     label={<span className="flex items-center gap-[8px]">Exibir até... <span className='text-atencao'>*</span>
-                    <CircleHelp className="size-[14px] hover:cursor-pointer" onMouseEnter={() => setIsExpirIconHover(true)} 
-                    onMouseLeave={() => setIsExpirIconHover(false)}/></span>} erro={erroVisivel('expiracao')}
+                        <CircleHelp className="size-[14px] hover:cursor-pointer" onMouseEnter={() => setIsExpirIconHover(true)}
+                            onMouseLeave={() => setIsExpirIconHover(false)} /></span>} erro={erroVisivel('expiracao')}
                 >
                     {isExpirIconHover && <div className="z-2 absolute top-[24px] left-[0px] w-[300px] p-[8px] rounded-[8px] bg-[#3c4043] text-white text-center">
                         <span className="text-[14px]"> A publicação será exibida até a data de validade definida. </span>
                     </div>}
-                    
+
                     <div className="relative w-full">
                         <input
                             id="expiracao-pub"
@@ -238,7 +259,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                                         role="radio"
                                         aria-checked={modeloSelecionado === i}
                                         aria-label={`Modelo ${i + 1}`}
-                                        style={{ backgroundImage: `url(${modelo.src})`}}
+                                        style={{ backgroundImage: `url(${modelo.src})` }}
                                         className="relative bg-cover border-[1.5px] border-[#e5e5e5] rounded-[8px] h-[139px] flex items-center justify-center cursor-pointer"
                                     >
                                         <span aria-hidden="true" className={`absolute top-[10px] left-[10px] size-[22px] rounded-full border bg-white flex items-center justify-center ${modeloSelecionado === i ? 'border-[#3c4043]' : 'border-[#c4c4c4]'}`}>
@@ -282,7 +303,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
 
             <footer aria-label="Botões de cancelar e criar publicação" className="bg-white border-t border-[#e5e5e5] p-[32px] flex items-center justify-between shrink-0">
                 <Button type="button" variant="text" className="h-[45px] text-[#3c4043]" onClick={onClickX}>Cancelar</Button>
-                <Button type="button" variant="cta" className={`h-[45px]`} disabled={!formValido} loading={enviando} loadingText="Criando..." onClick={handleSubmit}>Criar publicação</Button>            
+                <Button type="button" variant="cta" className={`h-[45px]`} disabled={!formValido} loading={enviando} loadingText="Criando..." onClick={handleSubmit}>Criar publicação</Button>
             </footer>
         </div>
     )

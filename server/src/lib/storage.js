@@ -62,8 +62,17 @@ export async function enviarAnexo(file) {
 }
 
 export function urlImagem(imagem) {
-  if (!imagem?.path) return null
-  const { data } = supabase.storage.from(BUCKET_IMAGENS).getPublicUrl(imagem.path)
+  if (!imagem) return null
+
+  // Se for um modelo, devolve o identificador sem procurar no Storage
+  if (imagem.modelo) return imagem
+
+  if (!imagem.path) return null
+
+  const { data } = supabase.storage
+    .from(BUCKET_IMAGENS)
+    .getPublicUrl(imagem.path)
+
   return { ...imagem, url: data.publicUrl }
 }
 

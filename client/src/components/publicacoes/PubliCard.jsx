@@ -15,6 +15,10 @@ import Toast from "../toasts/Toast";
 import PublicacaoEditForm from "./PublicacaoForm/PubEditForm";
 import DenunciarPubModal from "../denuncias/DenunciarPubModal";
 import { mapLetterColor } from "../../utils/corMoldura";
+import modeloSistema from '../../assets/illustrations/modelos/modelo_sistema.png'
+import modeloDesign from '../../assets/illustrations/modelos/modelo_design.png'
+import modeloAudiovisual from '../../assets/illustrations/modelos/modelo_audiovisual.png'
+import modeloJogo from '../../assets/illustrations/modelos/modelo_jogo.png'
 
 /**
  * Para que serve: o cartão de uma publicação, como aparece no feed e na página da publicação.
@@ -27,11 +31,18 @@ import { mapLetterColor } from "../../utils/corMoldura";
  */
 export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, titulo, descricao, link,
   email, telefone, anexo, qtdVisualizacoes, expiracao, somenteLeitura = false, className = '' }) {
-
+  
   // Em modo só leitura (análise de denúncias) não há menu de ações, copiar link nem contagem de visualização
   const cardRef = viewObserver(id, !somenteLeitura)
   const [expandido, setExpandido] = useState(false)
   const descricaoRef = useRef(null)
+
+  const modelos = {
+    "sistema": modeloSistema,
+    "design": modeloDesign,
+    "audiovisual": modeloAudiovisual,
+    "jogo": modeloJogo
+  }
 
   function expandir() {
     setExpandido(true)
@@ -141,7 +152,7 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
         </div>
 
         {imagem && <div tabIndex={0} className="bg-[#e5e5e5] rounded-[16px] w-full min-h-[310px] shrink-0 overflow-hidden">
-          <img src={imagem.url} alt={`Imagem da publicação: ${titulo}`} className="size-full object-cover" />
+          <img src={imagem.url || modelos[imagem.modelo]} alt={`Imagem da publicação: ${titulo}`} className="size-full object-cover" />
         </div>}
 
         <hr className="w-full border-[#e5e5e5]" />

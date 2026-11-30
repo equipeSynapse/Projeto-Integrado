@@ -6,7 +6,7 @@ import { checarProfanidade } from "../utils/checkProfanity.js";
 
 export const buscarPublicacoes = async (req, res) => {
     try {
-        const resultado = await pool.query('SELECT p.*, p.categoria::text[] AS categoria, u.nome_usuario FROM publicacoes p INNER JOIN usuarios u ON p.autor_email = u.email ORDER BY criado_em DESC')
+        const resultado = await pool.query('SELECT p.*, p.categoria::text[] AS categoria, u.nome_usuario FROM publicacoes p INNER JOIN usuarios u ON p.autor_email = u.email WHERE p.expiracao >= CURRENT_DATE ORDER BY criado_em DESC')
 
         const publicacoes = resultado.rows.map((p) => ({
             ...p,

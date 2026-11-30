@@ -86,7 +86,7 @@ export default function HomePage() {
     const filtradas = publicacoes.filter(
         (p) =>
             (p.titulo.toLowerCase().includes(busca.toLowerCase()) ||
-                (p.nome_usuario ?? "").toLowerCase().includes(termo)) &&
+            (p.nome_usuario ?? "").toLowerCase().includes(termo)) &&
             (categoriasSelecionadas.length == 0 || p.categoria?.some((c) => categoriasSelecionadas.includes(c))) &&
             (!dataInicio || new Date(dataInicio) <= new Date(p.criado_em)) &&
             (!dataFim || new Date(dataFim) >= new Date(p.criado_em))

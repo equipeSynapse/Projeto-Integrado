@@ -13,6 +13,8 @@ import mascararTelefone from '../../../utils/mascararTelefone'
 import parseData from '../../../utils/parseData'
 import UploadedFile from './UploadedFile'
 import SeletorCategoria from './SeletorCategoria'
+import isUserLoggedIn from '../../../utils/auth'
+import { categoriasBloqueadas } from '../../../utils/perfis'
 import { checarProfanidade } from '../../../services/checarProfanidade'
 import closeModal from '../../../utils/closeModal'
 import modeloSistema from '../../../assets/illustrations/modelos/modelo_sistema.png'
@@ -191,7 +193,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                 </Campo>
 
                 <Campo label={<span>Selecionar até duas categorias <span className='text-atencao'>*</span> </span>} htmlFor="categoria-pub" erro={erroVisivel('categorias')}>
-                    <SeletorCategoria id="categoria-pub" valor={dados.categorias} opcoes={CATEGORIAS} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
+                    <SeletorCategoria id="categoria-pub" valor={dados.categorias} opcoes={CATEGORIAS} bloqueadas={categoriasBloqueadas(isUserLoggedIn()?.email)} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />             
                 </Campo>
 
                 <Campo

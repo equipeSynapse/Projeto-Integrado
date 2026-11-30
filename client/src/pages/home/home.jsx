@@ -172,7 +172,7 @@ export default function HomePage() {
             </main>
 
             {isLoginOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50">
+                <div className="fixed inset-0 z-20 flex justify-center items-center bg-black/50">
                     <LoginForm
                         ref={loginModalRef}
                         onClickX={() => setIsLoginOpen(false)}
@@ -187,7 +187,7 @@ export default function HomePage() {
             )}
 
             {isEsqueciSenhaOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50">
+                <div className="fixed inset-0 z-20 flex justify-center items-center bg-black/50">
                     <EsqueciSenhaForm
                         onClickX={() => { setIsEsqueciSenhaOpen(false); setIsLoginOpen(true) }}
                         onClickVoltar={() => { setIsEsqueciSenhaOpen(false); setIsLoginOpen(true) }}
@@ -225,7 +225,7 @@ export default function HomePage() {
             }
 
             {
-                isEditProfileOpen && <div className="fixed inset-0 z-10 bg-black/50 flex justify-center items-center">
+                isEditProfileOpen && <div className="fixed inset-0 z-20 bg-black/50 flex justify-center items-center">
                     <EditProfileForm
                         onClickX={() => setIsEditProfileOpen(false)}
                         onClickApagarConta={() => { setIsEditProfileOpen(false), setIsApagarContaOpen(true) }}
@@ -234,7 +234,7 @@ export default function HomePage() {
             }
 
             {
-                isApagarContaOpen && <div className="fixed inset-0 z-10 bg-black/50 flex justify-center items-center">
+                isApagarContaOpen && <div className="fixed inset-0 z-20 bg-black/50 flex justify-center items-center">
                     <ApagarContaForm onClickX={() => { setIsApagarContaOpen(false), setIsEditProfileOpen(true) }} />
                 </div>
             }

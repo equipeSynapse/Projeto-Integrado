@@ -171,7 +171,7 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
       </article>}
 
       {denunciarClicked &&
-        <div className="bg-black/50 fixed z-2 h-full inset-0 flex items-center justify-center">
+        <div className="bg-black/50 fixed z-20 h-full inset-0 flex items-center justify-center">
           <DenunciarPubModal pubId={id} onClickX={() => setDenunciarClicked(false)} />
         </div>}
       

@@ -14,6 +14,8 @@ import Toast from "../../components/toasts/Toast";
 import ApagarContaForm from "../../components/ApagarContaForm";
 import { EditProfileForm } from "../../components/EditProfileForm";
 import banner from "../../assets/illustrations/Banner.png"
+import pattern from "../../assets/illustrations/background.png"
+import { mapLetterColor } from "../../utils/corMoldura";
 
 export default function PublicacaoPage() {
 
@@ -57,10 +59,11 @@ export default function PublicacaoPage() {
     const publicacao = publicacoes.filter((p) => p.id === id);
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-[#F7F4EF] relative">
+            <div className="fixed inset-0 z-0" style={{backgroundImage: `url(${pattern})`}}/>
             {Header}
 
-            <main id="conteudo" tabIndex={-1} className="flex justify-center gap-[48px] px-[60px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
+            <main id="conteudo" tabIndex={-1} className="relative flex justify-center gap-[48px] px-[60px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
                 <h1 className="sr-only">{publicacao[0] ? `Publicação: ${publicacao[0].titulo}` : "Publicação"}</h1>
 
                 <aside aria-label="Seu perfil" className="hidden 2xl:block sticky top-[130px]">
@@ -86,7 +89,7 @@ export default function PublicacaoPage() {
 
                 <section aria-label="Publicação" className="flex flex-col gap-[24px] w-[778px] max-w-[960px]">
 
-                    <Button onClick={() => navigate('/')}>
+                    <Button onClick={() => navigate('/')} className="bg-white">
                         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                         <span> Voltar à página inicial </span>
                     </Button>
@@ -137,13 +140,13 @@ export default function PublicacaoPage() {
             </main>
 
             {isLoginOpen && (
-                <div className="fixed inset-0 flex justify-center items-center bg-black/50">
+                <div className="fixed inset-0 z-20 flex justify-center items-center bg-black/50">
                     <LoginForm ref={loginModalRef} onClickX={() => setIsLoginOpen(false)} onSucess={() => setTimeout(() => setIsLoginOpen(false), 3000)} />
                 </div>
             )}
 
             {isCadastroOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50">
+                <div className="fixed inset-0 z-20 flex justify-center items-center bg-black/50">
                     <CadastroForm
                         ref={cadastroModalRef}
                         onClickX={() => setIsCadastroOpen(false)} onSucess={() => setTimeout(() => setIsCadastroOpen(false), 3000)}
@@ -154,7 +157,7 @@ export default function PublicacaoPage() {
             )}
 
             {isPublicacaoOpen && (
-                <div className="fixed inset-0 z-3 flex justify-center items-center bg-black/50 p-[16px]">
+                <div className="fixed inset-0 z-20 flex justify-center items-center bg-black/50 p-[16px]">
                     <PublicacaoForm
                         onClickX={() => setIsPublicacaoOpen(false)}
                         onSucess={() => { setIsPublicacaoOpen(false); window.location.reload() }}
@@ -168,7 +171,7 @@ export default function PublicacaoPage() {
             }
 
             {
-                isEditProfileOpen && <div className="fixed inset-0 z-10 bg-black/50 flex justify-center items-center">
+                isEditProfileOpen && <div className="fixed inset-0 z-20 bg-black/50 flex justify-center items-center">
                     <EditProfileForm
                         onClickX={() => setIsEditProfileOpen(false)}
                         onClickApagarConta={() => { setIsEditProfileOpen(false), setIsApagarContaOpen(true) }}
@@ -177,7 +180,7 @@ export default function PublicacaoPage() {
             }
 
             {
-                isApagarContaOpen && <div className="fixed inset-0 z-10 bg-black/50 flex justify-center items-center">
+                isApagarContaOpen && <div className="fixed inset-0 z-20 bg-black/50 flex justify-center items-center">
                     <ApagarContaForm onClickX={() => { setIsApagarContaOpen(false), setIsEditProfileOpen(true) }} />
                 </div>
             }

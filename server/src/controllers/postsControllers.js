@@ -3,6 +3,7 @@ import { enviarAnexo, enviarImagem, removerAnexo, removerImagem, urlAnexo } from
 import { urlImagem } from "../lib/storage.js";
 import {v4 as uuidv4} from "uuid";
 import { checarProfanidade } from "../utils/checkProfanity.js";
+import { violaRegraAvisosAdministrativos } from "../utils/perfis.js";
 
 export const buscarPublicacoes = async (req, res) => {
     try {
@@ -46,6 +47,13 @@ export const criarPublicacao = async (req, res) => {
                 dados: { titulo, descricao, categoria, expiracao },
                 mensagem: "Os campos obrigatórios (título, descrição, categoria e expiração) devem ser preenchidos."
             });
+        }
+
+        // RN019: "Avisos Administrativos" é exclusiva da Secretaria (a tela também bloqueia, mas
+        // quem chamar a API direto é barrado aqui)
+        const erroRN019 = violaRegraAvisosAdministrativos(autor_email, categoria);
+        if (erroRN019) {
+            return res.status(403).json({ mensagem: erroRN019 });
         }
 
         if (checarProfanidade(titulo) || checarProfanidade(descricao) || checarProfanidade(email) || checarProfanidade(telefone) || checarProfanidade(link)) {
@@ -164,6 +172,13 @@ export const editarPublicacao = async (req, res) => {
                 dados: { titulo, descricao, categoria, expiracao },
                 mensagem: "Os campos obrigatórios (título, descrição, categoria e expiração) devem ser preenchidos."
             });
+        }
+
+        // RN019: "Avisos Administrativos" é exclusiva da Secretaria (a tela também bloqueia, mas
+        // quem chamar a API direto é barrado aqui)
+        const erroRN019 = violaRegraAvisosAdministrativos(autor_email, categoria);
+        if (erroRN019) {
+            return res.status(403).json({ mensagem: erroRN019 });
         }
 
         const buscaAtual = await pool.query('SELECT * FROM publicacoes WHERE id = $1', [id]);

@@ -12,6 +12,8 @@ import mascararTelefone from '../../../utils/mascararTelefone'
 import parseData from '../../../utils/parseData'
 import UploadedFile from './UploadedFile'
 import SeletorCategoria from './SeletorCategoria'
+import isUserLoggedIn from '../../../utils/auth'
+import { categoriasBloqueadas } from '../../../utils/perfis'
 import { editarPublicacao } from '../../../services/editarPublicacao'
 import closeModal from '../../../utils/closeModal'
 
@@ -160,7 +162,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                 </Campo>
 
                 <Campo label={<span className="flex items-center gap-[8px]">Selecionar até duas categorias <span className='text-atencao'>*</span></span>} erro={erroVisivel('categorias')}>
-                    <SeletorCategoria valor={dados.categorias} opcoes={CATEGORIAS} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
+                    <SeletorCategoria valor={dados.categorias} opcoes={CATEGORIAS} bloqueadas={categoriasBloqueadas(isUserLoggedIn()?.email)} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
                 </Campo>
 
                 <Campo 

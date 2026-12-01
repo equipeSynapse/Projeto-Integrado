@@ -1,12 +1,12 @@
-import { Check, ChevronDown, ChevronUp, Lock, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, X } from "lucide-react";
 import { useState } from "react";
 
 /**
  * Para que serve: as caixas de categoria dos formulários de criar e editar publicação (até 2).
  * Recebe: valor - categorias marcadas; onAlternar(categoria) - marca ou desmarca; opcoes - todas
  *   as categorias; erro - destaca em vermelho; bloqueadas - { categoria: motivo } das que o usuário
- *   não pode marcar (RN019). Elas continuam visíveis, com cadeado e o motivo, e alcançáveis pelo
- *   teclado para o leitor de tela ler o motivo; só não podem ser marcadas.
+ *   não pode marcar (RN019). Elas aparecem iguais às outras, mas não marcam (clique nem teclado);
+ *   o motivo fica só para o leitor de tela, que também anuncia a opção como indisponível.
  * Devolve: o grupo de caixas.
  * Ligações: usado em PubCreationForm e PubEditForm; as bloqueadas vêm de utils/perfis.js.
  */
@@ -31,7 +31,7 @@ export default function SeletorCategoria({ valor, onAlternar, opcoes, erro, bloq
                         className="text-[12px] text-left p-[10px] border rounded-[8px] flex gap-[12px] items-center"
                         disabled={desabilitado}
                         style={{
-                            backgroundColor: selecionado ? "#F0E7F6" : (valor.length === 2 || motivoBloqueio) ? "#F5F5F5" : "white",
+                            backgroundColor: selecionado ? "#F0E7F6" : valor.length === 2 ? "#F5F5F5" : "white",
                             cursor: motivoBloqueio ? "not-allowed" : undefined,
                             borderColor: selecionado ? "var(--color-principal)" : erro ? "var(--color-erro)" : "#e5e5e5"
                         }}
@@ -47,14 +47,8 @@ export default function SeletorCategoria({ valor, onAlternar, opcoes, erro, bloq
                         >
                             {selecionado && <Check className="stroke-white" />}
                         </div>
-                        <span className="flex flex-col gap-[2px]">
-                            <span className={motivoBloqueio ? "text-[#6b6b6b]" : undefined}>{c}</span>
-                            {motivoBloqueio && (
-                                <span className="flex items-center gap-[4px] text-[11px] text-[#6b6b6b]">
-                                    <Lock aria-hidden="true" className="size-[11px]" /> {motivoBloqueio}
-                                </span>
-                            )}
-                        </span>
+                        {c}
+                        {motivoBloqueio && <span className="sr-only"> ({motivoBloqueio})</span>}
                     </button>)
                 }
                 )}

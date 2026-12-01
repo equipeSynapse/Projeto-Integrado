@@ -134,7 +134,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                                     </button>
                                 )}
 
-                                <button type="button" onClick={() => setIsCalendarOpen(!isCalendarOpen)} aria-label="Abrir calendário para selecionar período"  aria-expanded={isCalendarOpen} className="flex items-center justify-center">
+                                <button type="button" onClick={() => {setIsCalendarOpen(!isCalendarOpen), console.log(dataFim)}} aria-label="Abrir calendário para selecionar período"  aria-expanded={isCalendarOpen} className="flex items-center justify-center">
                                     <Calendar aria-hidden="true" focusable="false" className="stroke-principal size-[18px]"/>
                                 </button>
                             </div>

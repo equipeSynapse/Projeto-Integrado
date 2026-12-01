@@ -24,6 +24,7 @@ import { EditProfileForm } from "../../components/EditProfileForm";
 import ApagarContaForm from "../../components/ApagarContaForm";
 import pattern from "../../assets/illustrations/background.png"
 import { mapLetterColor } from "../../utils/corMoldura";
+import { endOfDay, isAfter, isBefore, startOfDay } from "date-fns";
 
 export default function HomePage() {
     const { busca, dataInicio, dataFim, Header } = useHeader({
@@ -89,8 +90,8 @@ export default function HomePage() {
             (p.titulo.toLowerCase().includes(busca.toLowerCase()) ||
             (p.nome_usuario ?? "").toLowerCase().includes(termo)) &&
             (categoriasSelecionadas.length == 0 || p.categoria?.some((c) => categoriasSelecionadas.includes(c))) &&
-            (!dataInicio || new Date(dataInicio) <= new Date(p.criado_em)) &&
-            (!dataFim || new Date(dataFim) >= new Date(p.criado_em))
+            (!dataInicio || !isBefore(p.criado_em, startOfDay(dataInicio))) &&
+            (!dataFim || !isAfter(p.criado_em, endOfDay(dataFim)))
     );
 
     return (

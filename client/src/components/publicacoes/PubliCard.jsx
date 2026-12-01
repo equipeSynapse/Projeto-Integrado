@@ -29,6 +29,25 @@ import modeloJogo from '../../assets/illustrations/modelos/modelo_jogo.png'
  * Devolve: o <article> da publicação, com os modais de editar, excluir e denunciar quando abertos.
  * Ligações: usado em Feed, Destaques, pages/home/publicacao.jsx e DetalheDenuncia.jsx.
  */
+
+const formatarDataExpiracao = (data) => {
+  if (!data) return "";
+
+  // Se vier como "YYYY-MM-DD", cria a data em UTC para não voltar 1 dia
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(data).trim());
+  const dateObj = match
+    ? new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+    : new Date(data);
+
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(dateObj);
+};
+
+
 export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, titulo, descricao, link,
   email, telefone, anexo, qtdVisualizacoes, expiracao, somenteLeitura = false, className = '' }) {
   
@@ -75,7 +94,7 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
           </div>
 
           <div className="relative flex gap-[24px] items-center">
-            <div className="px-[12px] py-[6px] bg-[#FFF7EE] font-medium text-[12px] text-[#AA5C09] rounded-[50px]"> Expira em {new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(expiracao))} </div>
+            <div className="px-[12px] py-[6px] bg-[#FFF7EE] font-medium text-[12px] text-[#AA5C09] rounded-[50px]"> Expira em {formatarDataExpiracao(expiracao)} </div>
             {isUserLoggedIn() && !somenteLeitura && <button onClick={() => setThreeDotsClicked(!threeDotsClicked)} aria-label={`Mais opções para publicação ${titulo}`}>
               <Ellipsis/>
             </button>}

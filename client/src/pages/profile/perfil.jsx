@@ -11,7 +11,7 @@ import PublicacaoForm from "../../components/publicacoes/PublicacaoForm/PubCreat
 import Toast from "../../components/toasts/Toast";
 import banner from "../../assets/illustrations/Capa.svg";
 import pattern from "../../assets/illustrations/background.png";
-import error404 from "../../assets/illustrations/404 error.png";
+import error404 from "../../assets/illustrations/404 error.svg";
 import { mapLetterColor } from "../../utils/corMoldura";
 
 export default function PerfilPage() {
@@ -76,7 +76,7 @@ export default function PerfilPage() {
                                     style={{backgroundColor: mapLetterColor[user?.usuario?.[0].toLowerCase()].bg, color: mapLetterColor[user?.usuario?.[0].toLowerCase()].text}}
                                     className="relative flex justify-center items-center mt-[-75px] size-[150px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat"
                                 >
-                                    <span className="text-[64px] font-medium text-[#073061]">
+                                    <span className="text-[64px] font-medium">
                                         {user?.usuario?.[0]?.toUpperCase()}
                                     </span>
                                 </div>

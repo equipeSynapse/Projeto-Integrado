@@ -1,6 +1,18 @@
 import { PubliCard } from "./PubliCard";
+import error404 from "../../assets/illustrations/404 error.svg";
 
 export default function Feed( { list } ) {
+    if (list.length == 0) {
+        return (
+            <section className="flex justify-center flex-col items-center gap-4">
+                <img src={error404} />
+                <p className="text-[24px] font-medium font-poppins text-[#909090] w-[300px] text-center"> 
+                    Nenhuma publicação encontrada 
+                </p>
+            </section>
+        )
+    }
+
     return (
         <section className="flex flex-col">
             {list.map((p) => (

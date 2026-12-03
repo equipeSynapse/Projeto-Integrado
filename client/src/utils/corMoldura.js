@@ -7,7 +7,7 @@ const cores = [
 ]
 
 export const mapLetterColor = {
-  "a": cores[3],
+  "a": cores[0],
   "b": cores[1],
   "c": cores[2],
   "d": cores[3],

@@ -62,7 +62,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
         dataInicio,
         dataFim,
         Header: (
-            <header aria-label="Cabeçalho do site" className={`w-full bg-white fixed z-10 h-[82px] border-b-1 border-[#e5e5e5] flex items-center px-30 justify-between font-poppins text-[14px] ${className} `}>
+            <header aria-label="Cabeçalho do site" className={`w-full bg-white fixed z-10 h-[82px] border-b-1 border-[#e5e5e5] flex items-center px-[8%] justify-between font-poppins text-[14px] ${className} `}>
                 <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-[16px] focus:top-[16px] focus:z-50 focus:bg-white focus:px-[16px] focus:py-[8px] focus:rounded-[8px] focus:shadow-lg focus:outline-2">
                     Pular para o conteúdo
                 </a>
@@ -147,7 +147,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                 {isUserLoggedIn() ?
 
                     <div className="flex items-center gap-[72px] self-stretch">
-                        <nav className="flex gap-12 h-full">
+                        <nav className="hidden md:flex gap-12 h-full">
                             <Link to="/" className="group relative h-full flex items-center gap-[12px]" aria-current={location.pathname === '/' ? 'page' : undefined}>
                                 {location.pathname === '/' && <span aria-hidden="true" className="absolute bottom-0 -left-[13px] -right-[13px] h-[4px] rounded-t-[4px] bg-principal" />}
                                 <Home className={`size-[20px] ${location.pathname === '/' ? 'stroke-[#39194F]' : 'stroke-[#6B6B6B] group-hover:stroke-black'}`} />

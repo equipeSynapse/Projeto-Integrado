@@ -6,7 +6,7 @@ import FiltroSituacao from "../../components/denuncias/analise/FiltroSituacao";
 import CartaoPublicacaoDenunciada from "../../components/denuncias/analise/CartaoPublicacaoDenunciada";
 import DetalheDenuncia from "../../components/denuncias/analise/DetalheDenuncia";
 import { getDenunciasPorPublicacao } from "../../services/denuncias/obterDenunciasPorPublicacao";
-import ilustracaoVazia from "../../assets/illustrations/404 error.png";
+import ilustracaoVazia from "../../assets/illustrations/404 error.svg";
 
 // Fim do dia escolhido como "Data final", para incluir as denúncias feitas nesse dia
 const fimDoDia = (data) => { const d = new Date(data); d.setHours(23, 59, 59, 999); return d };

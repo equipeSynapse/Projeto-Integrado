@@ -4,7 +4,7 @@ import closeModal from "../../utils/closeModal";
 import { getMinhasDenuncias } from "../../services/denuncias/obterMinhasDenuncias";
 import DenunciaBlock from "./DenunciaBlock";
 import { excluirDenuncia } from "../../services/denuncias/excluirDenuncia";
-import error404 from "../../assets/illustrations/404 error.png"
+import error404 from "../../assets/illustrations/404 error.svg"
 
 /**
  * Para que serve: o modal "Minhas Denúncias", com as denúncias que o usuário fez, nas abas

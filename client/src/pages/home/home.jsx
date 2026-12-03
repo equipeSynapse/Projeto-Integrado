@@ -110,7 +110,7 @@ export default function HomePage() {
                                 style={{backgroundColor: mapLetterColor[usuario[0].toLowerCase()].bg, color: mapLetterColor[usuario[0].toLowerCase()].text}}
                                 className="relative flex justify-center items-center top-[-42px] bg-destaque size-[80px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat"
                             >
-                                <span className="text-[32px] font-medium text-[#073061]"> {isUserLoggedIn().usuario[0].toUpperCase()}</span>
+                                <span className="text-[32px] font-medium"> {isUserLoggedIn().usuario[0].toUpperCase()}</span>
                             </div>
 
                             <div className="font-poppins relative top-[-24px] flex flex-col gap-[12px]">
@@ -173,6 +173,7 @@ export default function HomePage() {
 
                     <Destaques dataPosts={publicacoes} />
                 </aside>
+
             </main>
 
             {isLoginOpen && (

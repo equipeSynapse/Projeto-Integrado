@@ -17,6 +17,7 @@ import banner from "../../assets/illustrations/Capa.svg"
 import pattern from "../../assets/illustrations/background.png"
 import { mapLetterColor } from "../../utils/corMoldura";
 import grafismoBemVindos from "../../assets/illustrations/bem-vindos.png"
+import error404 from "../../assets/illustrations/404 error.svg";
 
 export default function PublicacaoPage() {
 
@@ -107,11 +108,11 @@ export default function PublicacaoPage() {
                         <p><span className="font-semibold">O mural também é seu.</span> Compartilhe avisos, eventos e oportunidades com a comunidade.</p>
                         <Button variant="cta" className="shrink-0" onClick={() => { isUserLoggedIn() ? setIsPublicacaoOpen(true) : setIsLoginOpen(true) }}>
                             <Plus className="size-[20px]" />
-                            <span> Criar Publicação </span>
+                            <span onClick={() => console.log(publicacao)}> Criar Publicação </span>
                         </Button>
                     </div>
 
-                    {publicacao.map((p) => (
+                    {publicacao.length ? publicacao.map((p) => (
                         <PubliCard
                             key={p.id}
                             variant="completo"
@@ -129,7 +130,14 @@ export default function PublicacaoPage() {
                             qtdVisualizacoes={p.qtd_visualizacoes}
                             expiracao={p.expiracao}
                         />
-                    ))}
+                    )) :
+                        <section className="flex justify-center flex-col items-center gap-4">
+                            <img src={error404} />
+                            <p className="text-[24px] font-medium font-poppins text-[#909090] w-[300px] text-center">
+                                Publicação indisponível
+                            </p>
+                        </section>
+                    }
 
                 </section>
 

@@ -3,7 +3,7 @@ import { getNotificacoes } from "../../services/notificacoes/obterNotificacoes";
 import { useRef, useState } from "react";
 import { useEffect } from "react";
 import { isSameDay, isWithinInterval, subDays } from "date-fns";
-import error404 from "../../assets/illustrations/404 error.png"
+import error404 from "../../assets/illustrations/404 error.svg"
 import NotificacaoBlock from "./NotificacaoBlock";
 import Button from "../Button";
 import { excluirNotificacao } from "../../services/notificacoes/excluirNotificacao";

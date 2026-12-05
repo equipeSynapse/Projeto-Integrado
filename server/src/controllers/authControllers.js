@@ -90,8 +90,8 @@ export const ativarConta = async (req, res) => {
             return res.status(400).json({ mensagem: "Token de Ativação Inválido ou Conta já Ativada!" })
         }
 
-        if ((Date.now() - resultado.rows[0].token["timestamp"])/(1000 * 60) > 10 ) {
-            return res.status(401).json( {mensagem: "Token de Ativação Expirado!"})
+        if ((Date.now() - resultado.rows[0].token["timestamp"])/(1000 * 60) > 15 ) {
+            return res.status(401).json( {mensagem: "Token de Ativação Expirado!", email: resultado.rows[0].email})
         }
 
         await pool.query('UPDATE usuarios SET ativo = true, token = NULL WHERE email = $1', [resultado.rows[0].email]);
@@ -104,6 +104,53 @@ export const ativarConta = async (req, res) => {
         })
     }
 }
+
+export const reenviarAtivacao = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({ mensagem: "E-mail é obrigatório." });
+        }
+
+        const resultado = await pool.query(
+            "SELECT email, ativo FROM usuarios WHERE LOWER(email) = LOWER($1)",
+            [email.trim()]
+        );
+
+        if (resultado.rows.length === 0) {
+            return res.status(404).json({ mensagem: "Usuário não encontrado." });
+        }
+
+        const usuario = resultado.rows[0];
+
+        if (usuario.ativo) {
+            return res.status(400).json({ mensagem: "Esta conta já está ativa." });
+        }
+
+        const novoToken = uuidv4();
+        const tokenPayload = {
+            token: novoToken,
+            timestamp: Date.now()
+        };
+
+        await pool.query(
+            "UPDATE usuarios SET token = $1 WHERE email = $2",
+            [JSON.stringify(tokenPayload), usuario.email]
+        );
+
+        await enviarEmailConfirmacao(usuario.email, novoToken);
+
+        return res.status(200).json({
+            mensagem: "Novo link de ativação enviado com sucesso!"
+        });
+    } catch (error) {
+        console.log("Erro ao reenviar ativação:", error);
+        return res.status(500).json({
+            mensagem: "Erro ao reenviar link de ativação."
+        });
+    }
+};
 
 export const login = async (req, res) => {
     try {

@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Check, MailWarning, X } from "lucide-react";
-import checkMetIcon from "../../assets/icons/check-met.svg";
-import checkUnmetIcon from "../../assets/icons/check-unmet.svg";
 import { InputField } from "../../components/InputField";
 import { getPasswordRequirements } from "../../components/CadastroForm";
 import { redefinirSenha, validarToken } from "../../services/redefinirSenha";

@@ -8,6 +8,7 @@ import RedefinirSenhaPage from './pages/redefinirSenha/redefinirSenha';
 import { useEffect, useState } from 'react';
 import AdminRoute from './AdminRoute';
 import DenunciasPage from './pages/denuncias/denuncias';
+import AtivarContaPage from './pages/ativarConta/ativarConta';
 
 function AnunciadorDeRota() {
   const { pathname } = useLocation();
@@ -18,6 +19,7 @@ function AnunciadorDeRota() {
 
     if (pathname === '/') nomeTela = 'Página inicial';
     else if (pathname.startsWith('/publicacao/')) nomeTela = 'Detalhes da publicação';
+    else if (pathname === '/ativar-conta') nomeTela = 'Ativar conta';
     else if (pathname === '/redefinir-senha') nomeTela = 'Redefinir senha';
     else if (pathname === '/perfil') nomeTela = 'Meu perfil';
     else if (pathname === '/denuncias') nomeTela = 'Análise de denúncias';
@@ -41,6 +43,7 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/publicacao/:id" element={<PublicacaoPage />} />
+        <Route path="/ativar-conta" element={<AtivarContaPage />} />
         <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
 
         <Route element={<PrivateRoute/>}>

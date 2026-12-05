@@ -1,13 +1,23 @@
 import { pool } from "../database/db.js";
 
+/**
+ * Para que serve: busca as notificações do usuário logado para o modal de notificações.
+ * Recebe: o usuário logado (req.usuario, preenchido pelo authMiddleware).
+ * Devolve: { notificacoes: [...] }, da mais nova para a mais antiga. Cada uma traz tipo
+ *   (PUBLICACAO_NOVA, STATUS_DENUNCIA ou PUBLICACAO_REMOVIDA), lida, titulo_publicacao (da
+ *   publicação ou, se ela já foi apagada, da denúncia), denuncia_status e denuncia_resposta
+ *   (o motivo da decisão, mostrado ao autor da publicação removida).
+ * Ligações: rota GET /api/notificacoes; exibida no front por components/notificacoes/NotificacaoBlock.jsx.
+ */
 export const obterNotificacoes = async (req, res) => {
     try {
         const email_usuario = req.usuario.email;
 
-        const query = `SELECT n.id, n.tipo, n.gerada_em, nu.lida, n.publicacao_id, p.titulo AS titulo_publicacao
+        const query = `SELECT n.id, n.tipo, n.gerada_em, nu.lida, n.publicacao_id, COALESCE(p.titulo, d.titulo_publicacao) AS titulo_publicacao, d.status AS denuncia_status, d.resposta AS denuncia_resposta
                  FROM notificacoes_usuarios nu 
                  INNER JOIN notificacoes n ON n.id = nu.notificacao_id 
                  LEFT JOIN publicacoes p ON p.id = n.publicacao_id 
+                 LEFT JOIN denuncias d ON d.id = n.denuncia_id 
                  WHERE nu.usuario_email = $1
                  ORDER BY n.gerada_em DESC`
 

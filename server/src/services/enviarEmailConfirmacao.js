@@ -3,7 +3,7 @@ import { emailConfirmacaoTemplate } from "../templates/emailConfirmacao.js";
 import { port } from "../server.js";
 
 export const enviarEmailConfirmacao = (destinatario, token) => {
-   const link = `http://localhost:${port}/api/auth/ativar-conta?token=${token}`
+   const link = `http://localhost:5173/ativar-conta?token=${token}`
 
    transporter.sendMail({
         from: `Mural Colaborativo - <${process.env.EMAIL_USER}>`,

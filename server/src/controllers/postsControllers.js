@@ -1,12 +1,17 @@
 import { pool } from "../database/db.js";
 import { enviarAnexo, enviarImagem, removerAnexo, removerImagem, urlAnexo } from "../lib/storage.js";
 import { urlImagem } from "../lib/storage.js";
-import {v4 as uuidv4} from "uuid";
 import { checarProfanidade } from "../utils/checkProfanity.js";
+import { violaRegraAvisosAdministrativos } from "../utils/perfis.js";
 
+/**
+ * Busca todas as publicações ativas (dentro do prazo de expiração em
+ * `America/Fortaleza`), ordenadas da mais recente para a mais antiga, e
+ * resolve as URLs públicas de imagem e anexo.
+ */
 export const buscarPublicacoes = async (req, res) => {
     try {
-        const resultado = await pool.query('SELECT p.*, p.categoria::text[] AS categoria, u.nome_usuario FROM publicacoes p INNER JOIN usuarios u ON p.autor_email = u.email ORDER BY criado_em DESC')
+        const resultado = await pool.query('SELECT p.*, p.categoria::text[] AS categoria, u.nome_usuario FROM publicacoes p INNER JOIN usuarios u ON p.autor_email = u.email WHERE p.expiracao >= (NOW() AT TIME ZONE \'America/Fortaleza\')::date ORDER BY criado_em DESC')
 
         const publicacoes = resultado.rows.map((p) => ({
             ...p,
@@ -24,6 +29,11 @@ export const buscarPublicacoes = async (req, res) => {
     }
 }
 
+/**
+ * Valida dados e regras de negócio, faz upload de imagem/modelo ou anexo,
+ * salva a publicação e gera notificações para usuários que seguem as
+ * categorias selecionadas. Limpa arquivos enviados em caso de falha.
+ */
 export const criarPublicacao = async (req, res) => {
     let imagemData = null
     let anexoData = null
@@ -33,6 +43,15 @@ export const criarPublicacao = async (req, res) => {
 
         const arquivoImagem = req.files?.imagem?.[0]
         const arquivoAnexo = req.files?.anexo?.[0]
+
+        const modelo = req.body.modelo
+
+        const MODELOS_PERMITIDOS = [
+            'sistema',
+            'design',
+            'audiovisual',
+            'jogo'
+        ]
 
         // O middleware lê o token do login, descobre quem está executando essa ação e salva em req.usuario
         const autor_email = req.usuario.email;
@@ -48,13 +67,40 @@ export const criarPublicacao = async (req, res) => {
             });
         }
 
+        // RN019: "Avisos Administrativos" é exclusiva da Secretaria (a tela também bloqueia, mas
+        // quem chamar a API direto é barrado aqui)
+        const erroRN019 = violaRegraAvisosAdministrativos(autor_email, categoria);
+
+        if (erroRN019) {
+            return res.status(403).json({ mensagem: erroRN019 });
+        }
+
         if (checarProfanidade(titulo) || checarProfanidade(descricao) || checarProfanidade(email) || checarProfanidade(telefone) || checarProfanidade(link)) {
             return res.status(400).json({
                 mensagem: "O texto enviado possui termos impróprios. Por favor, revise."
             })
         }
 
-        if (arquivoImagem) imagemData = await enviarImagem(arquivoImagem)
+        if (modelo) {
+            if (!MODELOS_PERMITIDOS.includes(modelo)) {
+                return res.status(400).json({
+                    mensagem: "Modelo de imagem inválido."
+                })
+            }
+
+            if (!arquivoImagem) {
+                return res.status(400).json({
+                    mensagem: "O arquivo do modelo não foi enviado."
+                })
+            }
+
+            imagemData = {
+                modelo
+            }
+
+        } else if (arquivoImagem) {
+            imagemData = await enviarImagem(arquivoImagem)
+        }
         if (arquivoAnexo) anexoData = await enviarAnexo(arquivoAnexo)
 
         const query = `
@@ -68,7 +114,7 @@ export const criarPublicacao = async (req, res) => {
             titulo.trim(),
             descricao.trim(),
             categoria,
-            imagemData? JSON.stringify(imagemData) : null,
+            imagemData ? JSON.stringify(imagemData) : null,
             email?.trim() || null,
             telefone?.trim() || null,
             link?.trim() || null,
@@ -101,6 +147,10 @@ export const criarPublicacao = async (req, res) => {
     }
 }
 
+/**
+ * Incrementa em 1 o contador de visualizações da publicação identificada
+ * pelo `id` enviado no corpo da requisição.
+ */
 export const incrementarVisualizacao = async (req, res) => {
     try {
         const { id } = req.body;
@@ -116,6 +166,10 @@ export const incrementarVisualizacao = async (req, res) => {
     }
 }
 
+/**
+ * Exclui uma publicação pelo `id` após verificar se ela existe e pertence
+ * ao usuário autenticado.
+ */
 export const deletarPublicacao = async (req, res) => {
     try {
         const { id } = req.params;
@@ -123,11 +177,19 @@ export const deletarPublicacao = async (req, res) => {
         // Pega o req.usuario.email para garantir que o usuário só apague o próprio post
         const autor_email = req.usuario.email;
 
-        const resultado = await pool.query('DELETE FROM publicacoes WHERE id = $1 RETURNING *', [id]);
+        const buscaPub = await pool.query('SELECT * FROM publicacoes WHERE id = $1', [id]);
 
-        if (resultado.rowCount === 0) {
+        if (buscaPub.rowCount === 0) {
             return res.status(404).json({ mensagem: "Publicação não encontrada." });
         }
+
+        console.log(buscaPub.rows, autor_email);
+
+        if (buscaPub.rows[0].autor_email !== autor_email) {
+            return res.status(403).json({ mensagem: "Não é possível deletar a publicação de outro usuário." });
+        }
+
+        await pool.query('DELETE FROM publicacoes WHERE id = $1 AND autor_email = $2 RETURNING *', [id, autor_email]);
 
         return res.status(200).json({ mensagem: "Publicação excluída com sucesso!" });
 
@@ -137,13 +199,35 @@ export const deletarPublicacao = async (req, res) => {
     }
 }
 
+/**
+ * Edita os dados de uma publicação pertencente ao usuário autenticado,
+ * validando permissões e regras de categoria, e gerenciando a troca ou
+ * remoção de imagem/modelo e anexo no storage.
+ */
 export const editarPublicacao = async (req, res) => {
     let novaImagemData = null;
     let novoAnexoData = null;
 
     try {
         const { id } = req.params;
-        const { titulo, descricao, email, telefone, link, expiracao, remover_imagem, remover_anexo } = req.body;
+        const {
+            titulo,
+            descricao,
+            email,
+            telefone,
+            link,
+            expiracao,
+            remover_imagem,
+            remover_anexo,
+            modelo
+        } = req.body;
+
+        const MODELOS_PERMITIDOS = [
+            'sistema',
+            'design',
+            'audiovisual',
+            'jogo'
+        ];
 
         const arquivoImagem = req.files?.imagem?.[0];
         const arquivoAnexo = req.files?.anexo?.[0];
@@ -158,44 +242,81 @@ export const editarPublicacao = async (req, res) => {
             });
         }
 
-        const buscaAtual = await pool.query('SELECT * FROM publicacoes WHERE id = $1', [id]);
+        // RN019: "Avisos Administrativos" é exclusiva da Secretaria (a tela também bloqueia, mas
+        // quem chamar a API direto é barrado aqui)
+        const erroRN019 = violaRegraAvisosAdministrativos(autor_email, categoria);
+        if (erroRN019) {
+            return res.status(403).json({ mensagem: erroRN019 });
+        }
+
+        const buscaAtual = await pool.query(
+            'SELECT * FROM publicacoes WHERE id = $1',
+            [id]
+        );
 
         if (buscaAtual.rowCount === 0) {
-            return res.status(404).json({ mensagem: "Publicação não encontrada." });
+            return res.status(404).json({
+                mensagem: "Publicação não encontrada."
+            });
         }
 
         const publicacaoAtual = buscaAtual.rows[0];
 
         if (publicacaoAtual.autor_email !== autor_email) {
-            return res.status(403).json({ mensagem: "Não tem permissão para editar esta publicação." });
+            return res.status(403).json({
+                mensagem: "Não tem permissão para editar esta publicação."
+            });
         }
 
         let imagemFinal = publicacaoAtual.imagem;
         let anexoFinal = publicacaoAtual.anexo;
 
-        if (arquivoImagem) {
+        // Atualização da imagem ou seleção de modelo
+        if (modelo) {
+            if (!MODELOS_PERMITIDOS.includes(modelo)) {
+                return res.status(400).json({
+                    mensagem: "Modelo de imagem inválido."
+                });
+            }
+
+            if (publicacaoAtual.imagem?.path) {
+                await removerImagem(publicacaoAtual.imagem.path);
+            }
+
+            imagemFinal = { modelo };
+
+        } else if (arquivoImagem) {
             novaImagemData = await enviarImagem(arquivoImagem);
-            if (publicacaoAtual.imagem) {
-                await removerImagem(publicacaoAtual.imagem);
+
+            if (publicacaoAtual.imagem?.path) {
+                await removerImagem(publicacaoAtual.imagem.path);
             }
+
             imagemFinal = novaImagemData || null;
+
         } else if (remover_imagem === "true") {
-            if (publicacaoAtual.imagem) {
-                await removerImagem(publicacaoAtual.imagem);
+            if (publicacaoAtual.imagem?.path) {
+                await removerImagem(publicacaoAtual.imagem.path);
             }
+
             imagemFinal = null;
         }
 
+        // Atualização do anexo
         if (arquivoAnexo) {
             novoAnexoData = await enviarAnexo(arquivoAnexo);
+
             if (publicacaoAtual.anexo?.path) {
                 await removerAnexo(publicacaoAtual.anexo.path);
             }
+
             anexoFinal = novoAnexoData;
+
         } else if (remover_anexo === "true") {
             if (publicacaoAtual.anexo?.path) {
                 await removerAnexo(publicacaoAtual.anexo.path);
             }
+
             anexoFinal = null;
         }
 
@@ -204,7 +325,7 @@ export const editarPublicacao = async (req, res) => {
             SET titulo = $1,
                 descricao = $2,
                 categoria = $3::public.categoria[],
-                imagem = $4,
+                imagem = $4::json,
                 email = $5,
                 telefone = $6,
                 link = $7,
@@ -218,7 +339,7 @@ export const editarPublicacao = async (req, res) => {
             titulo.trim(),
             descricao.trim(),
             categoria,
-            imagemFinal,
+            imagemFinal ? JSON.stringify(imagemFinal) : null,
             email?.trim() || null,
             telefone?.trim() || null,
             link?.trim() || null,
@@ -241,11 +362,18 @@ export const editarPublicacao = async (req, res) => {
         });
 
     } catch (error) {
-        if (novaImagemData?.path) await removerImagem(novaImagemData.path);
-        if (novoAnexoData?.path) await removerAnexo(novoAnexoData.path);
+        if (novaImagemData?.path) {
+            await removerImagem(novaImagemData.path);
+        }
+
+        if (novoAnexoData?.path) {
+            await removerAnexo(novoAnexoData.path);
+        }
+
         console.log("Erro ao editar publicação:", error);
+
         return res.status(500).json({
             error: "Erro interno ao editar a publicação no servidor."
         });
     }
-}
+};

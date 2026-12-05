@@ -12,6 +12,8 @@ router.post('/verificar-nome-usuario', authController.verificarNomeUsuario)
 
 router.get('/ativar-conta', authController.ativarConta)
 
+router.post('/reenviar-confirmacao', authController.reenviarAtivacao)
+
 router.post('/login', authController.login)
 
 router.post('/esqueci-senha', authController.esqueciSenha)

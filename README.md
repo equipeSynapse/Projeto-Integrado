@@ -180,10 +180,10 @@ projeto-mural-colaborativo/
 | RF16   | O sistema deve permitir notificações de categorias seguidas pelo usuário. | `FEITO ✅` |
 | RF17   | O sistema deve bloquear/censurar palavras indesejadas nos campos de título, descrição e informações de contato no formulário de cadastro de publicação. | `FEITO ✅` |
 | RF18   | O sistema deve permitir que os usuários denunciem publicações através de uma justificativa. | `FEITO ✅` |
-| RF19   | O sistema deve permitir que o usuário com o e-mail institucional casmd@virtual.ufc.br (CA) possua permissões de moderadores. | `EM ANDAMENTO ⌛` |
-| RF20   | O sistema deve permitir que o CA visualize as denúncias criadas das publicações. | `EM ANDAMENTO ⌛` |
-| RF21   | O sistema deve permitir que o moderador aprove ou rejeite uma denúncia. | `EM ANDAMENTO ⌛` |
-| RF22   | O sistema deve excluir uma publicação quando o moderador aprovar uma denúncia. | `EM ANDAMENTO ⌛` |
+| RF19   | O sistema deve permitir que o usuário com o e-mail institucional casmd@virtual.ufc.br (CA) possua permissões de moderadores. | `FEITO ✅` |
+| RF20   | O sistema deve permitir que o CA visualize as denúncias criadas das publicações. | `FEITO ✅` |
+| RF21   | O sistema deve permitir que o moderador aprove ou rejeite uma denúncia. | `FEITO ✅` |
+| RF22   | O sistema deve excluir uma publicação quando o moderador aprovar uma denúncia. | `FEITO ✅` |
 | RF23   | O sistema deve permitir que o usuário exclua sua conta. | `FEITO ✅` |
 | RF24   | O sistema deve permitir que o usuário edite suas informações da conta. | `FEITO ✅` |
 | RF25   | O sistema deve permitir que o usuário redefina sua senha em caso de esquecimento. | `FEITO ✅` |

@@ -6,7 +6,7 @@ import { obterCategoriasSeguidas } from "../services/categorias/obterCategoriasS
 import { useEffect } from "react";
 import { desseguirCategoria } from "../services/categorias/desseguirCategoria";
 
-export default function CategoriaCard({ texto, onClick }) {
+export default function CategoriaCard({ texto, imagem, onClick }) {
     const usuario = isUserLoggedIn()?.usuario
 
     const [cardClicado, setCardClicado] = useState(false);
@@ -38,14 +38,14 @@ export default function CategoriaCard({ texto, onClick }) {
             <button
                 onClick={() => { setCardClicado(!cardClicado), onClick() }}
                 aria-pressed={cardClicado}
-                className={`relative flex items-center w-full h-[100px] px-[24px] py-[12px] text-left border ${cardClicado ? 'border-[#8d8d8d]' : 'border-[#e5e5e5]'}
-            rounded-[12px] overflow-hidden hover:cursor-pointer hover:border-[#8d8d8d] hover:shadow-xl hover:scale-104 transition-all duration-300`}
+                className={`relative flex items-center justify-between w-full h-[100px] px-[24px] py-[12px] text-left border ${cardClicado ? 'border-[#5B2B82] bg-[#F0E7F6]' : 'border-[#e5e5e5] bg-white'}
+            rounded-[12px] overflow-hidden hover:cursor-pointer hover:border-[#8d8d8d] hover:shadow-xl hover:scale-104 transition-scale duration-300`}
             >
-                <span className="font-poppins font-medium block max-w-[130px]"> {texto} </span>
-                <div className="absolute bg-[#e5e5e5] size-[100px] right-[-40px] bottom-[-50px] rounded-[50px]" />
+                <span className="font-bricolage text-[16px] font-medium block max-w-[130px]"> {texto} </span>
+                {imagem}
             </button>
 
-            {isUserLoggedIn() && isCategoriaSeguida !== null && <div className="absolute right-[12px] top-[12px]">
+            {isUserLoggedIn() && isCategoriaSeguida !== null && <div className="absolute right-[8px] top-[8px]">
                 <button
                     onClick={async (e) => {
                         e.stopPropagation();
@@ -56,12 +56,12 @@ export default function CategoriaCard({ texto, onClick }) {
                             await seguirCategoria(texto.replace(/["']/g, ""))
                     }}
                     aria-label={isCategoriaSeguida ? `Ao desabilitar, você não receberá mais notificações da categoria ${texto}` : `Ao habilitar, você receberá notificações da categoria ${texto}`}
-                    className=" size-[20px] flex items-center justify-center rounded-[50%] hover:bg-gray-200"
+                    className=" size-[28px] flex items-center justify-center rounded-[50%] hover:bg-gray-200"
                 >
                     <Bell
                         onMouseEnter={() => setIsBellHovered(true)}
                         onMouseLeave={() => setIsBellHovered(false)}
-                        className={`size-[16px] stroke-[#8d8d8d] ${isCategoriaSeguida ? 'fill-[#8d8d8d]' : ''}`}
+                        className={`size-[16px] stroke-[#5B2B82] ${isCategoriaSeguida ? 'fill-[#5B2B82]' : ''}`}
                     />
                 </button>
 

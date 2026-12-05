@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { format, isBefore, parseISO, startOfDay } from 'date-fns'
 import { Calendar, CircleHelp, Image } from 'lucide-react'
 import closeIcon from '../../../assets/icons/close.svg'
@@ -12,19 +12,40 @@ import mascararTelefone from '../../../utils/mascararTelefone'
 import parseData from '../../../utils/parseData'
 import UploadedFile from './UploadedFile'
 import SeletorCategoria from './SeletorCategoria'
+import isUserLoggedIn from '../../../utils/auth'
+import { categoriasBloqueadas } from '../../../utils/perfis'
 import { editarPublicacao } from '../../../services/editarPublicacao'
+import closeModal from '../../../utils/closeModal'
+import modeloSistema from '../../../assets/illustrations/modelos/modelo_sistema.png'
+import modeloDesign from '../../../assets/illustrations/modelos/modelo_design.png'
+import modeloAudiovisual from '../../../assets/illustrations/modelos/modelo_audiovisual.png'
+import modeloJogo from '../../../assets/illustrations/modelos/modelo_jogo.png'
 
 // Valores do enum public.categoria no banco
 const CATEGORIAS = ['Avisos Administrativos', 'Bolsas', 'Comunidade', 'Divulgação', 'Estágios', 'Eventos']
 const MSG_OBRIGATORIO = 'Preencha este campo'
+const MODELOS_MURAL = [
+    { id: 'sistema', nome: 'Modelo Sistema', src: modeloSistema, filename: 'modelo_sistema.png', alt: "Imagem Modelo com elementos da trilha de sistemas" },
+    { id: 'design', nome: 'Modelo Design', src: modeloDesign, filename: 'modelo_design.png', alt: "Imagem Modelo com elementos da trilha de design" },
+    { id: 'audiovisual', nome: 'Modelo Audiovisual', src: modeloAudiovisual, filename: 'modelo_audiovisual.png', alt: "Imagem Modelo com elementos da trilha de audiovisual" },
+    { id: 'jogo', nome: 'Modelo Jogo', src: modeloJogo, filename: 'modelo_jogo.png', alt: "Imagem Modelo com elementos da trilha de jogos" },
+]
 
 const inputBase = 'bg-white border border-solid font-poppins font-normal leading-none outline-none rounded-[8px] text-[14px] text-[#3c4043] w-full placeholder:text-[#909090]'
 
+/**
+ * Define a classe de borda do campo conforme haja erro de validação ou foco.
+ * Exibe borda vermelha em caso de erro e borda neutra/escura nos demais estados.
+ */
 function borda(erro) {
     return erro ? 'border-[#ea4335]' : 'border-[#e5e5e5] focus:border-[#8d8d8d]'
 }
 
-export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, dadosPub }) {
+/**
+ * Renderiza o modal de edição de uma publicação existente, pré-preenchendo
+ * dados, categorias, imagem/modelo e anexo, além de controlar alterações e envio.
+ */
+export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPub }) {
     const inicial = {
         titulo: dadosPub.titulo,
         descricao: dadosPub.descricao,
@@ -42,8 +63,18 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
     const [tocados, setTocados] = useState({})
 
     const [calendarioAberto, setCalendarioAberto] = useState(false)
-    const [tipoImagem, setTipoImagem] = useState('anexar')
-    const [modeloSelecionado, setModeloSelecionado] = useState(null)
+    const botaoCalendarioRef = useRef(null)
+    const modeloInicialIndex = MODELOS_MURAL.findIndex(
+        (modelo) => modelo.id === dadosPub.imagem?.modelo
+    )
+
+    const [tipoImagem, setTipoImagem] = useState(
+        modeloInicialIndex !== -1 ? 'modelos' : 'anexar'
+    )
+
+    const [modeloSelecionado, setModeloSelecionado] = useState(
+        modeloInicialIndex !== -1 ? modeloInicialIndex : null
+    )
     const [imagem, setImagem] = useState(dadosPub.imagem)
     const [anexo, setAnexo] = useState(dadosPub.anexo)
     const [enviando, setEnviando] = useState(false)
@@ -57,13 +88,26 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
         return dados[k] !== inicial[k]
     })
 
-    const mudouArquivos = imagem !== dadosPub.imagem || anexo !== dadosPub.anexo
+    const imagemMudou = (() => {
+        if (tipoImagem === 'modelos') {
+            if (modeloSelecionado === null) return false
+
+            const modeloId = MODELOS_MURAL[modeloSelecionado].id
+
+            return modeloId !== (dadosPub.imagem?.modelo ?? null)
+        }
+
+        return imagem !== dadosPub.imagem
+    })()
+
+    const mudouArquivos = imagemMudou || anexo !== dadosPub.anexo
 
     const houveMudanca = mudouCampos || mudouArquivos
 
     const hoje = startOfDay(new Date())
     const dataDigitada = parseData(dados.expiracao)
     const dataExpiracao = dataDigitada && !isBefore(dataDigitada, hoje) ? dataDigitada : null
+    const [isExpirIconHover, setIsExpirIconHover] = useState(false);
 
     let erroExpiracao = false
     if (!dados.expiracao.trim()) erroExpiracao = MSG_OBRIGATORIO
@@ -79,9 +123,18 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
     const formValido = !Object.values(erros).some(Boolean)
     const erroVisivel = (campo) => tocados[campo] && erros[campo]
 
+    /** Atualiza o valor de um campo textual do formulário no estado `dados`. */
     const alterar = (campo) => (e) => setDados((prev) => ({ ...prev, [campo]: e.target.value }))
+    /** Marca o campo como tocado ao perder o foco para habilitar mensagens de erro. */
     const tocar = (campo) => () => setTocados((prev) => ({ ...prev, [campo]: true }))
 
+    const modalRef = useRef(null)
+    closeModal(modalRef, onClickX)
+
+    /**
+     * Adiciona ou remove uma categoria da seleção atual e marca o campo
+     * de categorias como tocado.
+     */
     function alternarCategoria(c) {
         setDados((prev) => ({
             ...prev,
@@ -90,9 +143,15 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
         setTocados((prev) => ({ ...prev, categorias: true }))
     }
 
+    /**
+     * Monta o `FormData` com os campos alterados, imagem/modelo ou anexo em PDF,
+     * envia a atualização para a API e notifica o componente pai em caso de sucesso ou erro.
+     */
     async function handleSubmit() {
         if (!formValido || enviando) return
+
         setEnviando(true)
+
         try {
             const formPub = new FormData()
 
@@ -105,58 +164,123 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
             if (dados.telefone) formPub.append('telefone', dados.telefone)
             if (dados.link) formPub.append('link', dados.link)
 
-            if (imagem instanceof File) formPub.append('imagem', imagem)
-            else if (!imagem && inicial.imagem) formPub.append('remover_imagem', 'true')
+            // Imagem de destaque
+            if (tipoImagem === 'modelos' && modeloSelecionado !== null) {
+                const modeloId = MODELOS_MURAL[modeloSelecionado].id
+                formPub.append('modelo', modeloId)
 
-            if (anexo instanceof File) formPub.append('anexo', anexo)
-            else if (!anexo && inicial.anexo) formPub.append('remover_anexo', 'true')
+            } else if (tipoImagem === 'anexar') {
+                if (imagem instanceof File) {
+                    formPub.append('imagem', imagem)
+                } else if (!imagem && inicial.imagem) {
+                    formPub.append('remover_imagem', 'true')
+                }
+            }
 
-            await editarPublicacao(dadosPub.id, formPub)
-            onSucess?.()
+            // Anexo PDF
+            if (anexo instanceof File) {
+                formPub.append('anexo', anexo)
+            } else if (!anexo && inicial.anexo) {
+                formPub.append('remover_anexo', 'true')
+            }
+
+            const resposta = await editarPublicacao(dadosPub.id, formPub)
+
+            const novaImagem =
+                tipoImagem === 'modelos' && modeloSelecionado !== null
+                    ? { modelo: MODELOS_MURAL[modeloSelecionado].id }
+                    : tipoImagem === 'anexar'
+                        ? (imagem instanceof File ? dadosPub.imagem : imagem)
+                        : dadosPub.imagem
+
+            const novoAnexo =
+                anexo instanceof File
+                    ? {
+                        titulo: anexo.name,
+                        tipo: anexo.type || 'application/pdf',
+                        tamanho: Math.round(anexo.size / 1024),
+                        url: dadosPub.anexo?.url,
+                    }
+                    : anexo
+
+            onSucess?.({
+                ...(typeof resposta === 'object' && resposta !== null ? resposta : {}),
+                titulo: dados.titulo,
+                descricao: dados.descricao,
+                categoria: dados.categorias,
+                expiracao: format(dataExpiracao, 'yyyy-MM-dd'),
+                email: dados.email || null,
+                telefone: dados.telefone || null,
+                link: dados.link || null,
+                imagem: novaImagem,
+                anexo: novoAnexo,
+            })
+
         } catch (error) {
-            onErro?.(error.response?.data?.mensagem || error.response?.data?.error || 'Não foi possível criar a publicação.')
+            onErro?.(
+                error.response?.data?.mensagem ||
+                error.response?.data?.error ||
+                'Não foi possível editar a publicação.'
+            )
+
             console.log(error)
+
         } finally {
             setEnviando(false)
         }
     }
 
     return (
-        <div ref={ref} className="bg-[#fcfcfc] border border-[#e5e5e5] rounded-[16px] w-full max-w-[726px] max-h-[90vh] flex flex-col overflow-hidden font-poppins text-[#3c4043]">
+        <div ref={modalRef} aria-modal="true" role="dialog" tabIndex={-1} aria-label="Modal de Edição de Publicação" className="bg-[#fcfcfc] border border-[#e5e5e5] rounded-[16px] w-full max-w-[726px] max-h-[90vh] flex flex-col overflow-hidden font-poppins text-[#3c4043]">
             <header className="bg-white border-b border-[#e5e5e5] p-[32px] flex items-center justify-between shrink-0">
-                <h2 className="text-[20px] font-semibold">Editar publicação</h2>
-                <button type="button" onClick={onClickX} className="size-[24px] cursor-pointer"><img src={closeIcon} /></button>
+                <h2 className="text-[24px] font-semibold font-bricolage">Editar publicação</h2>
+                <button type="button" onClick={onClickX} aria-label="Fechar modal de edição de publicação" className="size-[24px] cursor-pointer"><img src={closeIcon} alt="" /></button>
             </header>
 
             <div className="flex flex-col gap-[24px] p-[32px] overflow-y-auto">
-                <Campo label="Título *" erro={erroVisivel('titulo')}>
+                <Campo label={<span className="flex items-center gap-[8px]">Título <span className='text-atencao'>*</span></span>} erro={erroVisivel('titulo')}>
                     <input
                         value={dados.titulo}
                         onChange={alterar('titulo')}
+                        required
+                        aria-invalid={!!erroVisivel('titulo')}
                         onBlur={tocar('titulo')}
                         placeholder="Título"
                         className={`${inputBase} ${borda(erroVisivel('titulo'))} h-[48px] px-[16px] py-[10px]`}
                     />
                 </Campo>
 
-                <Campo label="Descrição *" erro={erroVisivel('descricao')}>
+                <Campo label={<span className="flex items-center gap-[8px]">Conteúdo <span className='text-atencao'>*</span></span>} erro={erroVisivel('descricao')}>
                     <textarea
                         value={dados.descricao}
+                        required
+                        aria-invalid={!!erroVisivel('descricao')}
                         onChange={alterar('descricao')}
                         onBlur={tocar('descricao')}
-                        placeholder="Descrição"
+                        placeholder="Conteúdo"
                         className={`${inputBase} ${borda(erroVisivel('descricao'))} h-[90px] p-[16px] leading-[1.5] resize-none`}
                     />
                 </Campo>
 
                 <Campo label="Selecionar categoria *" erro={erroVisivel('categorias')}>
-                    <SeletorCategoria valor={dados.categorias} opcoes={CATEGORIAS} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
+                    <SeletorCategoria valor={dados.categorias} opcoes={CATEGORIAS} bloqueadas={categoriasBloqueadas(isUserLoggedIn()?.email)} onAlternar={alternarCategoria} erro={erroVisivel('categorias')} />
                 </Campo>
 
-                <Campo label={<span className="flex items-center gap-[8px]">Exibir até... * <CircleHelp className="size-[14px]" /></span>} erro={erroVisivel('expiracao')}>
+                <Campo
+                    htmlFor="expiracao-pub"
+                    label={<span className="flex items-center gap-[8px]">Exibir até... <span className='text-atencao'>*</span>
+                        <CircleHelp className="size-[14px] hover:cursor-pointer" onMouseEnter={() => setIsExpirIconHover(true)}
+                            onMouseLeave={() => setIsExpirIconHover(false)} /></span>} erro={erroVisivel('expiracao')}
+                >
+                    {isExpirIconHover && <div className="z-2 absolute top-[24px] left-[0px] w-[300px] p-[8px] rounded-[8px] bg-[#3c4043] text-white text-center">
+                        <span className="text-[14px]"> A publicação será exibida até a data de validade definida. </span>
+                    </div>}
+
                     <div className="relative w-full">
                         <input
                             value={dados.expiracao}
+                            required
+                            aria-invalid={!!erroVisivel('expiracao')}
                             onChange={(e) => setDados((prev) => ({ ...prev, expiracao: mascararData(e.target.value) }))}
                             onBlur={tocar('expiracao')}
                             placeholder="dd/mm/aaaa"
@@ -164,8 +288,16 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
                             maxLength={10}
                             className={`${inputBase} ${borda(erroVisivel('expiracao'))} h-[48px] pl-[16px] pr-[48px] py-[10px]`}
                         />
-                        <button type="button" onClick={() => setCalendarioAberto((a) => !a)} className="absolute right-[16px] top-1/2 -translate-y-1/2 cursor-pointer">
-                            <Calendar className="size-[16px]" />
+                        <button
+                            ref={botaoCalendarioRef}
+                            type="button"
+                            onClick={() => setCalendarioAberto((a) => !a)}
+                            aria-label="Escolher a data no calendário"
+                            aria-expanded={calendarioAberto}
+                            aria-haspopup="dialog"
+                            className="absolute right-[12px] top-1/2 -translate-y-1/2 p-[4px] cursor-pointer"
+                        >
+                            <Calendar aria-hidden="true" className="size-[16px]" />
                         </button>
                         {calendarioAberto && (
                             <SeletorData
@@ -175,6 +307,8 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
                                     setTocados((prev) => ({ ...prev, expiracao: true }))
                                     setCalendarioAberto(false)
                                 }}
+                                // Esc fecha só o calendário e devolve o foco ao botão dele
+                                onFechar={() => { setCalendarioAberto(false); botaoCalendarioRef.current?.focus() }}
                             />
                         )}
                     </div>
@@ -185,26 +319,33 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
                 <p className="text-[16px] font-medium">Informações adicionais <span className="text-[#909090]">(opcionais)</span></p>
 
                 <div className="flex flex-col gap-[12px]">
-                    <span className="text-[14px] font-medium">Imagem de destaque</span>
-                    <div className="flex gap-[24px]">
-                        <Radio label="Anexar imagem" checked={tipoImagem === 'anexar'} onClick={() => setTipoImagem('anexar')} />
+                    <span id="rotulo-imagem-destaque" className="text-[14px] font-medium">Imagem de destaque</span>
+                    <div role="radiogroup" aria-labelledby="rotulo-imagem-destaque" className="flex gap-[24px]">
+                        <Radio label="Anexar imagem" checked={tipoImagem === 'anexar'} onClick={() => {
+                            setTipoImagem('anexar')
+                            if (imagem?.modelo) setImagem(null)
+                        }}
+                        />
                         <Radio label="Modelos do mural" checked={tipoImagem === 'modelos'} onClick={() => setTipoImagem('modelos')} />
                     </div>
                     {tipoImagem === 'anexar' ?
                         imagem ?
-                            <UploadedFile file={imagem} onClickTrash={() => setImagem(null)}/> :
+                            <UploadedFile file={imagem} onClickTrash={() => setImagem(null)} /> :
                             <Dropzone formatos="JPG, JPEG ou PNG" aceitos={['image/jpeg', 'image/png']} arquivo={imagem} onArquivo={setImagem} />
                         : (
-                            <div className="grid grid-cols-2 gap-[12px]">
-                                {[0, 1, 2, 3].map((i) => (
+                            <div role="radiogroup" aria-label="Modelos do mural" className="grid grid-cols-2 gap-[12px]">
+                                {MODELOS_MURAL.map((modelo, i) => (
                                     <button
                                         key={i}
                                         type="button"
                                         onClick={() => setModeloSelecionado(i)}
-                                        className="relative bg-[#e5e5e5] border-[1.5px] border-[#e5e5e5] rounded-[8px] h-[139px] flex items-center justify-center cursor-pointer"
+                                        role="radio"
+                                        aria-checked={modeloSelecionado === i}
+                                        aria-label={`Modelo ${i + 1}`}
+                                        style={{ backgroundImage: `url(${modelo.src})` }}
+                                        className="relative bg-cover border-[1.5px] border-[#e5e5e5] rounded-[8px] h-[139px] flex items-center justify-center cursor-pointer"
                                     >
-                                        <Image className="size-[32px] text-[#909090]" />
-                                        <span className={`absolute top-[10px] left-[10px] size-[22px] rounded-full border bg-white flex items-center justify-center ${modeloSelecionado === i ? 'border-[#3c4043]' : 'border-[#c4c4c4]'}`}>
+                                        <span aria-hidden="true" className={`absolute top-[10px] left-[10px] size-[22px] rounded-full border bg-white flex items-center justify-center ${modeloSelecionado === i ? 'border-[#3c4043]' : 'border-[#c4c4c4]'}`}>
                                             {modeloSelecionado === i && <span className="size-[12px] rounded-full bg-[#3c4043]" />}
                                         </span>
                                     </button>
@@ -214,7 +355,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
                 </div>
 
                 <Campo label="E-mail">
-                    <input value={dados.email} onChange={alterar('email')} placeholder="exemplo@email.com" className={`${inputBase} ${borda(false)} h-[48px] px-[16px] py-[10px]`} />
+                    <input value={dados.email} onChange={alterar('email')} placeholder="exemplo@email.com" aria-invalid={!!erroVisivel("email")} className={`${inputBase} ${borda(false)} h-[48px] px-[16px] py-[10px]`} />
                 </Campo>
 
                 <Campo label="Telefone/Celular">
@@ -233,10 +374,10 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
                 </Campo>
 
                 <div className="flex flex-col gap-[12px]">
-                    <span className="text-[14px] font-medium">Anexar arquivo</span>
+                    <span className="text-[14px] font-medium">Anexar PDF</span>
 
                     {anexo ?
-                        <UploadedFile file={anexo} onClickTrash={() => setAnexo(null)}/>
+                        <UploadedFile file={anexo} onClickTrash={() => setAnexo(null)} />
                         : <Dropzone formatos="PDF" aceitos={['application/pdf']} arquivo={anexo} onArquivo={setAnexo} />
                     }
                 </div>
@@ -244,7 +385,7 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, ref, da
 
             <footer className="bg-white border-t border-[#e5e5e5] p-[32px] flex items-center justify-between shrink-0">
                 <Button type="button" variant="text" className="h-[45px] text-[#3c4043]" onClick={onClickX}>Cancelar</Button>
-                <Button type="button" variant="cta" className="h-[45px]" disabled={!formValido || enviando || !houveMudanca} onClick={handleSubmit}>Salvar alterações</Button>
+                <Button type="button" variant="cta" className={`h-[45px]`} disabled={!formValido || !houveMudanca} loading={enviando} loadingText="Salvando..." onClick={handleSubmit}>Salvar alterações</Button>
             </footer>
         </div>
     )

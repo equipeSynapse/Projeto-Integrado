@@ -25,10 +25,10 @@ import modeloJogo from '../../../assets/illustrations/modelos/modelo_jogo.png'
 const CATEGORIAS = ['Avisos Administrativos', 'Bolsas', 'Comunidade', 'Divulgação', 'Estágios', 'Eventos']
 const MSG_OBRIGATORIO = 'Preencha este campo'
 const MODELOS_MURAL = [
-    { id: 'sistema', nome: 'Modelo Sistema', src: modeloSistema, filename: 'modelo_sistema.png' },
-    { id: 'design', nome: 'Modelo Design', src: modeloDesign, filename: 'modelo_design.png' },
-    { id: 'audiovisual', nome: 'Modelo Audiovisual', src: modeloAudiovisual, filename: 'modelo_audiovisual.png' },
-    { id: 'jogo', nome: 'Modelo Jogo', src: modeloJogo, filename: 'modelo_jogo.png' },
+    { id: 'sistema', nome: 'Modelo Sistema', src: modeloSistema, filename: 'modelo_sistema.png', alt: "Imagem Modelo com elementos da trilha de sistemas" },
+    { id: 'design', nome: 'Modelo Design', src: modeloDesign, filename: 'modelo_design.png', alt: "Imagem Modelo com elementos da trilha de design" },
+    { id: 'audiovisual', nome: 'Modelo Audiovisual', src: modeloAudiovisual, filename: 'modelo_audiovisual.png', alt: "Imagem Modelo com elementos da trilha de audiovisual" },
+    { id: 'jogo', nome: 'Modelo Jogo', src: modeloJogo, filename: 'modelo_jogo.png', alt: "Imagem Modelo com elementos da trilha de jogos" },
 ]
 
 const inputBase = 'bg-white border border-solid font-poppins font-normal leading-none outline-none rounded-[8px] text-[14px] text-[#3c4043] w-full placeholder:text-[#909090]'
@@ -166,9 +166,37 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                 formPub.append('remover_anexo', 'true')
             }
 
-            await editarPublicacao(dadosPub.id, formPub)
+            const resposta = await editarPublicacao(dadosPub.id, formPub)
 
-            onSucess?.()
+            const novaImagem =
+                tipoImagem === 'modelos' && modeloSelecionado !== null
+                    ? { modelo: MODELOS_MURAL[modeloSelecionado].id }
+                    : tipoImagem === 'anexar'
+                        ? (imagem instanceof File ? dadosPub.imagem : imagem)
+                        : dadosPub.imagem
+
+            const novoAnexo =
+                anexo instanceof File
+                    ? {
+                        titulo: anexo.name,
+                        tipo: anexo.type || 'application/pdf',
+                        tamanho: Math.round(anexo.size / 1024),
+                        url: dadosPub.anexo?.url,
+                    }
+                    : anexo
+
+            onSucess?.({
+                ...(typeof resposta === 'object' && resposta !== null ? resposta : {}),
+                titulo: dados.titulo,
+                descricao: dados.descricao,
+                categoria: dados.categorias,
+                expiracao: format(dataExpiracao, 'yyyy-MM-dd'),
+                email: dados.email || null,
+                telefone: dados.telefone || null,
+                link: dados.link || null,
+                imagem: novaImagem,
+                anexo: novoAnexo,
+            })
 
         } catch (error) {
             onErro?.(
@@ -275,10 +303,10 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
                 <div className="flex flex-col gap-[12px]">
                     <span id="rotulo-imagem-destaque" className="text-[14px] font-medium">Imagem de destaque</span>
                     <div role="radiogroup" aria-labelledby="rotulo-imagem-destaque" className="flex gap-[24px]">
-                       <Radio label="Anexar imagem" checked={tipoImagem === 'anexar'} onClick={() => {
-                                setTipoImagem('anexar')
-                                if (imagem?.modelo) setImagem(null)
-                            }}
+                        <Radio label="Anexar imagem" checked={tipoImagem === 'anexar'} onClick={() => {
+                            setTipoImagem('anexar')
+                            if (imagem?.modelo) setImagem(null)
+                        }}
                         />
                         <Radio label="Modelos do mural" checked={tipoImagem === 'modelos'} onClick={() => setTipoImagem('modelos')} />
                     </div>

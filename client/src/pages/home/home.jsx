@@ -51,7 +51,8 @@ export default function HomePage() {
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
     const [isApagarContaOpen, setIsApagarContaOpen] = useState(false);
 
-    const [toastMessage, setToastMessage] = useState(null);
+    const [toastLogin, setToastLogin] = useState(null);
+    const [toastSucessoCriacao, setToastSucessoCriacao] = useState(false);
 
     const categorias = ['Avisos Administrativos', 'Bolsas', 'Estágios', 'Eventos', 'Comunidade', 'Divulgação']
     const categoriasImgs = [
@@ -70,16 +71,16 @@ export default function HomePage() {
         }
     }, [isLoginOpen]);
 
+    const fetchPublicacoes = async () => {
+        try {
+            const data = await getPublicacoes();
+            setPublicacoes(data);
+        } catch (error) {
+            console.error("Erro ao buscar publicações:", error);
+        }
+    };
 
     useEffect(() => {
-        const fetchPublicacoes = async () => {
-            try {
-                const data = await getPublicacoes();
-                setPublicacoes(data);
-            } catch (error) {
-                console.error("Erro ao buscar publicações:", error);
-            }
-        };
         fetchPublicacoes();
     }, []);
 
@@ -88,7 +89,7 @@ export default function HomePage() {
     const filtradas = publicacoes.filter(
         (p) =>
             (p.titulo.toLowerCase().includes(busca.toLowerCase()) ||
-            (p.nome_usuario ?? "").toLowerCase().includes(termo)) &&
+                (p.nome_usuario ?? "").toLowerCase().includes(termo)) &&
             (categoriasSelecionadas.length == 0 || p.categoria?.some((c) => categoriasSelecionadas.includes(c))) &&
             (!dataInicio || !isBefore(p.criado_em, startOfDay(dataInicio))) &&
             (!dataFim || !isAfter(p.criado_em, endOfDay(dataFim)))
@@ -96,18 +97,18 @@ export default function HomePage() {
 
     return (
         <div className="min-h-screen bg-[#F7F4EF] relative">
-            <div className="fixed inset-0 z-0" style={{backgroundImage: `url(${pattern})`}}/>
+            <div className="fixed inset-0 z-0" style={{ backgroundImage: `url(${pattern})` }} />
             {Header}
 
             <main id="conteudo" tabIndex={-1} className="relative flex justify-center gap-[48px] px-[24px] pt-[130px] pb-[48px] mx-auto items-start outline-none">
                 <h1 className="sr-only">Mural SMD: avisos, eventos e oportunidades da comunidade</h1>
 
-                <aside className="hidden 2xl:block" style={{position: isUserLoggedIn() && "sticky", top: isUserLoggedIn() && "130px"}}>
+                <aside className="hidden 2xl:block" style={{ position: isUserLoggedIn() && "sticky", top: isUserLoggedIn() && "130px" }}>
                     {isUserLoggedIn() ? <div className="bg-white border border-[#e5e5e5] w-[290px] rounded-[12px] overflow-hidden">
                         <div className="bg-[#bababa] h-[130px] w-full bg-cover bg-center" style={{ backgroundImage: `url(${banner})` }} />
                         <div className="px-[32px]">
-                            <div 
-                                style={{backgroundColor: mapLetterColor[usuario[0].toLowerCase()].bg, color: mapLetterColor[usuario[0].toLowerCase()].text}}
+                            <div
+                                style={{ backgroundColor: mapLetterColor[usuario[0].toLowerCase()].bg, color: mapLetterColor[usuario[0].toLowerCase()].text }}
                                 className="relative flex justify-center items-center top-[-42px] bg-destaque size-[80px] [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat"
                             >
                                 <span className="text-[32px] font-medium"> {isUserLoggedIn().usuario[0].toUpperCase()}</span>
@@ -123,8 +124,8 @@ export default function HomePage() {
                                 <p className="text-[14px] text-[#3C4043]"> {isUserLoggedIn().bio} </p>
                             </div>
                         </div>
-                    </div>:
-                    <img src={grafismoBemVindos}/>
+                    </div> :
+                        <img src={grafismoBemVindos} />
                     }
                 </aside>
 
@@ -184,7 +185,7 @@ export default function HomePage() {
                         onClickEsqueciSenha={() => { setIsLoginOpen(false); setIsEsqueciSenhaOpen(true) }}
                         onSucess={() => {
                             setIsLoginOpen(false);
-                            setToastMessage("Conta criada com sucesso! Bem-vindo ao Mural.");
+                            setToastLogin(true);
                         }}
                         onClickRegister={() => { setIsLoginOpen(false); setIsCadastroOpen(true) }}
                     />
@@ -215,7 +216,11 @@ export default function HomePage() {
                 <div className="fixed inset-0 z-20 flex justify-center items-center bg-black/50 p-[16px]">
                     <PublicacaoForm
                         onClickX={() => setIsPublicacaoOpen(false)}
-                        onSucess={() => { setIsPublicacaoOpen(false); window.location.reload() }}
+                        onSucess={() => {
+                            setIsPublicacaoOpen(false);
+                            fetchPublicacoes();
+                            setToastSucessoCriacao(true);
+                        }}
                         onErro={(mensagem) => setPubErro(mensagem)}
                     />
                 </div>
@@ -225,8 +230,17 @@ export default function HomePage() {
                 <Toast titulo="Erro ao criar publicação" mensagem={pubErro} onClose={() => setPubErro(null)} />
             }
 
-            {toastMessage &&
-                <Toast comIcone titulo="Boas-vindas ao Mural SMD!" mensagem="Seu login foi realizado com sucesso." onClose={() => setToastMessage(false)} />
+            {toastSucessoCriacao && (
+                <Toast
+                    titulo="Publicação Realizada"
+                    comIcone
+                    mensagem="Sua publicação foi anexada com sucesso no mural"
+                    onClose={() => { setToastSucessoCriacao(false) }}
+                />
+            )}
+
+            {toastLogin &&
+                <Toast comIcone titulo="Boas-vindas ao Mural SMD!" mensagem="Seu login foi realizado com sucesso." onClose={() => setToastLogin(false)} />
             }
 
             {

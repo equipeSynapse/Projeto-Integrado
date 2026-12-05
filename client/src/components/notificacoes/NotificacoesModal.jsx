@@ -10,7 +10,7 @@ import { excluirNotificacao } from "../../services/notificacoes/excluirNotificac
 import { marcarTodasComoLidas } from "../../services/notificacoes/marcarTodasComoLidas";
 import closeModal from "../../utils/closeModal";
 
-export default function NotificacoesModal({ onClose }) {
+export default function NotificacoesModal({ onClose, onAbrirMinhasDenuncias }) {
     const [notificacoes, setNotificacoes] = useState([])
     const modalRef = useRef(null);
 
@@ -33,6 +33,11 @@ export default function NotificacoesModal({ onClose }) {
                 console.error(error);
             }
         }
+    }
+
+    async function abrirMinhasDenuncias() {
+        await closeModalandExclude();
+        onAbrirMinhasDenuncias?.();
     }
 
     const notificacoesLidas = notificacoes.filter((n) => n.lida === true);
@@ -131,7 +136,9 @@ export default function NotificacoesModal({ onClose }) {
                                         data={n}
                                         excluida={pendentesExclusao.includes(n.id)}
                                         onAlternar={alternarPendente}
-                                        onAbrir={closeModalandExclude} />
+                                        onAbrir={closeModalandExclude}
+                                        onAbrirMinhasDenuncias={abrirMinhasDenuncias}
+                                    />
                                 )}
                             </div>
                         </div>

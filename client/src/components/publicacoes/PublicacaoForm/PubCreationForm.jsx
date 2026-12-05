@@ -27,10 +27,10 @@ const CATEGORIAS = ['Avisos Administrativos', 'Bolsas', 'Comunidade', 'Divulgaç
 const MSG_OBRIGATORIO = 'Preencha este campo'
 const MSG_PROFANIDADE = 'O conteúdo possui termos inadequados'
 const MODELOS_MURAL = [
-    { id: 'sistema', nome: 'Modelo Sistema', src: modeloSistema, filename: 'modelo_sistema.png' },
-    { id: 'design', nome: 'Modelo Design', src: modeloDesign, filename: 'modelo_design.png' },
-    { id: 'audiovisual', nome: 'Modelo Audiovisual', src: modeloAudiovisual, filename: 'modelo_audiovisual.png' },
-    { id: 'jogo', nome: 'Modelo Jogo', src: modeloJogo, filename: 'modelo_jogo.png' },
+    { id: 'sistema', nome: 'Modelo Sistema', src: modeloSistema, filename: 'modelo_sistema.png', alt: "Imagem Modelo com elementos da trilha de sistemas" },
+    { id: 'design', nome: 'Modelo Design', src: modeloDesign, filename: 'modelo_design.png', alt: "Imagem Modelo com elementos da trilha de design" },
+    { id: 'audiovisual', nome: 'Modelo Audiovisual', src: modeloAudiovisual, filename: 'modelo_audiovisual.png', alt: "Imagem Modelo com elementos da trilha de audiovisual" },
+    { id: 'jogo', nome: 'Modelo Jogo', src: modeloJogo, filename: 'modelo_jogo.png', alt: "Imagem Modelo com elementos da trilha de jogos" },
 ]
 
 const inputBase = 'bg-white border border-solid font-poppins font-normal leading-none outline-none rounded-[8px] text-[14px] text-[#3c4043] w-full placeholder:text-[#909090]'
@@ -260,7 +260,7 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
                                         onClick={() => setModeloSelecionado(i)}
                                         role="radio"
                                         aria-checked={modeloSelecionado === i}
-                                        aria-label={`Modelo ${i + 1}`}
+                                        aria-label={modelo.alt}
                                         style={{ backgroundImage: `url(${modelo.src})` }}
                                         className="relative bg-cover border-[1.5px] border-[#e5e5e5] rounded-[8px] h-[139px] flex items-center justify-center cursor-pointer"
                                     >

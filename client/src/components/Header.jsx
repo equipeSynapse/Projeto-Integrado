@@ -9,7 +9,6 @@ import NotificacoesModal from "./notificacoes/NotificacoesModal";
 import MinhasDenuncias from "./denuncias/MinhasDenuncias";
 import { getNotificacoes } from "../services/notificacoes/obterNotificacoes";
 import mascararData from "../utils/mascararData";
-import { isValid, parse } from "date-fns";
 import validarData from "../utils/validarData";
 import { mapLetterColor } from "../utils/corMoldura";
 
@@ -68,7 +67,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                 </a>
                 
                 <div className="relative flex items-center gap-6 w-full">
-                    <Link to="/" aria-label="Mural SMD, voltar para o início" className="shrink-0 rounded-[8px]">
+                    <Link to="/" aria-label="Mural SMD, voltar para o início" className="shrink-0 rounded-[8px]" reloadDocument>
                         <img src="/logo.svg" alt="" className="size-[40px]"/>
                     </Link>
                     {children}

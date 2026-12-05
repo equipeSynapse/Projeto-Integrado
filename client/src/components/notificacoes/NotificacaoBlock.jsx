@@ -184,8 +184,8 @@ export default function NotificacaoBlock({ data, excluida, onAlternar, onAbrir, 
                 onClick={() => {
                     marcarLida();
 
-                    onAbrir?.();
                     if (data.tipo === "PUBLICACAO_NOVA") {
+                        onAbrir?.();
                         navigate(`/publicacao/${data.publicacao_id}`)
                     };
                     // Denunciante: o resultado e o motivo ficam em Minhas Denúncias > Concluídas

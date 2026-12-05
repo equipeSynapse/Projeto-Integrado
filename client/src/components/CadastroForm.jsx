@@ -10,6 +10,11 @@ import Button from "./Button";
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9.-]+\.)?ufc\.br$/i;
 
+/**
+ * Avalia uma senha contra os critérios mínimos de segurança do cadastro
+ * (tamanho, letras maiúsculas/minúsculas, caracteres especiais e números)
+ * e retorna a lista com o status de atendimento de cada regra.
+ */
 export function getPasswordRequirements(senha) {
   return [
     { label: "Mínimo de 08 caracteres", met: senha.length >= 8 },
@@ -20,6 +25,11 @@ export function getPasswordRequirements(senha) {
   ];
 }
 
+/**
+ * Renderiza o modal de cadastro de conta em duas etapas para e-mails
+ * institucionais da UFC, controlando validação, verificação de nome de
+ * usuário, criação de senha, envio do cadastro e modal de confirmação.
+ */
 export default function CriarConta({onClickX, onClickEntrar, onClickLoginBtn}) {
   const modalRef = useRef(null);
   closeModal(modalRef, onClickX);
@@ -47,6 +57,10 @@ export default function CriarConta({onClickX, onClickEntrar, onClickLoginBtn}) {
     formData.nome_usuario.trim() !== "" &&
     EMAIL_REGEX.test(formData.email.trim());
 
+  /**
+   * Atualiza o valor de um campo do formulário no estado `formData` e
+   * limpa qualquer mensagem de erro previamente associada a ele.
+   */
   function handleChange(field) {
     return (event) => {
       setFormData((prev) => ({ ...prev, [field]: event.target.value }));
@@ -54,6 +68,10 @@ export default function CriarConta({onClickX, onClickEntrar, onClickLoginBtn}) {
     };
   }
 
+  /**
+   * Valida nome completo, disponibilidade do nome de usuário e formato do e-mail
+   * da UFC na primeira etapa, avançando para o passo de senha quando válido.
+   */
   function handleContinue(event) {
     event.preventDefault();
 
@@ -72,12 +90,17 @@ export default function CriarConta({onClickX, onClickEntrar, onClickLoginBtn}) {
     if (Object.keys(nextErrors).length === 0) setStep(2);
   }
 
+  /** Retorna da etapa de senha para a primeira etapa do formulário. */
   function handleBack() {
     setStep(1);
   }
 
   const [isLoading, setIsLoading] = useState(false);
 
+  /**
+   * Envia os dados de cadastro para a API, exibe o modal de sucesso com o
+   * e-mail cadastrado e trata erros ou estado de carregamento.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (isLoading) return;

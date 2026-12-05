@@ -1,5 +1,9 @@
 import jwt from "jsonwebtoken";
 
+/**
+ * Middleware que valida o token JWT no cabeçalho `Authorization: Bearer <token>`,
+ * anexa o payload decodificado em `req.usuario` e libera a rota ou retorna 401.
+ */
 export const authMiddleware = (req, res, next) => {
     const authHeader = req.headers.authorization
 

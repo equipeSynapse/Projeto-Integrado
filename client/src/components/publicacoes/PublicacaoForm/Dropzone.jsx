@@ -2,6 +2,10 @@ import { useRef, useState } from "react"
 import Campo from "./Campo"
 import { CloudUpload, X } from "lucide-react"
 
+/**
+ * Renderiza uma área de upload por clique ou arrastar e soltar (drag-and-drop),
+ * exibindo o arquivo selecionado com opção de remoção e feedback de erro.
+ */
 export default function Dropzone({ formatos, aceitos, arquivo, onArquivo }) {
     const MAX_FILE_SIZE = 5 * 1024 * 1024
 
@@ -9,6 +13,10 @@ export default function Dropzone({ formatos, aceitos, arquivo, onArquivo }) {
     const botaoRef = useRef(null)
     const [erro, setErro] = useState('')
 
+    /**
+     * Valida o formato MIME e o tamanho máximo (5 MB) do arquivo recebido;
+     * limpa erros anteriores e propaga o arquivo válido para o componente pai.
+     */
     function receber(file) {
         if (!file) return
         if (!aceitos.includes(file.type)) return setErro(`Formato inválido. Aceitos: ${formatos}`)

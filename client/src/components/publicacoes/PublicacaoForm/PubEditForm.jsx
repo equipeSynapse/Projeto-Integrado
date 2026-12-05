@@ -33,10 +33,18 @@ const MODELOS_MURAL = [
 
 const inputBase = 'bg-white border border-solid font-poppins font-normal leading-none outline-none rounded-[8px] text-[14px] text-[#3c4043] w-full placeholder:text-[#909090]'
 
+/**
+ * Define a classe de borda do campo conforme haja erro de validação ou foco.
+ * Exibe borda vermelha em caso de erro e borda neutra/escura nos demais estados.
+ */
 function borda(erro) {
     return erro ? 'border-[#ea4335]' : 'border-[#e5e5e5] focus:border-[#8d8d8d]'
 }
 
+/**
+ * Renderiza o modal de edição de uma publicação existente, pré-preenchendo
+ * dados, categorias, imagem/modelo e anexo, além de controlar alterações e envio.
+ */
 export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPub }) {
     const inicial = {
         titulo: dadosPub.titulo,
@@ -115,12 +123,18 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
     const formValido = !Object.values(erros).some(Boolean)
     const erroVisivel = (campo) => tocados[campo] && erros[campo]
 
+    /** Atualiza o valor de um campo textual do formulário no estado `dados`. */
     const alterar = (campo) => (e) => setDados((prev) => ({ ...prev, [campo]: e.target.value }))
+    /** Marca o campo como tocado ao perder o foco para habilitar mensagens de erro. */
     const tocar = (campo) => () => setTocados((prev) => ({ ...prev, [campo]: true }))
 
     const modalRef = useRef(null)
     closeModal(modalRef, onClickX)
 
+    /**
+     * Adiciona ou remove uma categoria da seleção atual e marca o campo
+     * de categorias como tocado.
+     */
     function alternarCategoria(c) {
         setDados((prev) => ({
             ...prev,
@@ -129,6 +143,10 @@ export default function PublicacaoEditForm({ onClickX, onSucess, onErro, dadosPu
         setTocados((prev) => ({ ...prev, categorias: true }))
     }
 
+    /**
+     * Monta o `FormData` com os campos alterados, imagem/modelo ou anexo em PDF,
+     * envia a atualização para a API e notifica o componente pai em caso de sucesso ou erro.
+     */
     async function handleSubmit() {
         if (!formValido || enviando) return
 

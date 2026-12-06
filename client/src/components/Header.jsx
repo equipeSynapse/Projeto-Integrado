@@ -82,12 +82,12 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                         <div className="flex gap-6">
                             <InputSearch value={busca} placeholder={searchPlaceholder} onClickX={() => setBusca("")} onChange={(e) => { setBusca(e.target.value) }} />
 
-                            <div className="flex items-center gap-2 border border-[#e5e5e5] px-[16px] rounded-[24px]">
+                            <div className="periodo-box bg-[#F0F0F0] flex items-center gap-2 border border-[#e5e5e5] hover:border-principal px-[16px] rounded-[24px]">
                                 <span className="text-principal font-medium"> Período: </span>
 
                                 <div>
                                     <input 
-                                        className="w-[90px] p-[4px]" 
+                                        className="w-[90px] p-[4px] outline-none" 
                                         placeholder="Data inicial"
                                         value={dataInicio ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(dataInicio) : dataInicioTexto? dataInicioTexto : ""}
                                         onChange={(e) => {
@@ -112,7 +112,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                                     <span> - </span>
 
                                     <input 
-                                        className="w-[80px] p-[4px] ml-[12px]" 
+                                        className="w-[84px] p-[4px] ml-[8px] outline-none" 
                                         placeholder="Data final"
                                         value={dataFim ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(dataFim) : dataFimTexto? dataFimTexto : ""}
                                         onChange={(e) => {

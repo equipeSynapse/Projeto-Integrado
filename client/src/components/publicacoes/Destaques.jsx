@@ -2,6 +2,10 @@ import { ChevronRight } from "lucide-react";
 import timestampMsg from "../../utils/timestampMsg";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * Renderiza o bloco lateral "Últimos destaques" filtrando até três publicações
+ * oficiais da Secretaria SMD (`smd@virtual.ufc.br`) e navegando para cada post ao clicar.
+ */
 export default function Destaques({ dataPosts }) {
     const navigate = useNavigate();
 

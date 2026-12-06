@@ -6,6 +6,11 @@ import { compararHash, gerarHash } from "../utils/hashConfig.js";
 import { pool } from "../database/db.js";
 import { enviarEmailRedefinirSenha } from "../services/enviarEmailRedefinirSenha.js";
 
+/**
+ * Cadastra um novo usuário com e-mail institucional da UFC, gera o token
+ * de ativação e dispara o e-mail de confirmação. Trata conflitos de
+ * duplicidade e erros internos do servidor.
+ */
 export const cadastrar = async (req, res) => {
     try {
         const { email, nome_completo, nome_usuario, senha } = req.body;
@@ -59,6 +64,10 @@ export const cadastrar = async (req, res) => {
     }
 }
 
+/**
+ * Consulta no banco de dados se o `nome_usuario` informado já está em uso
+ * e retorna o booleano `usuarioExiste`.
+ */
 export const verificarNomeUsuario = async (req, res) => {
     try {
         const { nome_usuario } = req.body;
@@ -76,6 +85,10 @@ export const verificarNomeUsuario = async (req, res) => {
     }
 }
 
+/**
+ * Valida o token de ativação recebido na query string, verifica se não
+ * expirou (limite de 15 minutos) e marca a conta do usuário como ativa.
+ */
 export const ativarConta = async (req, res) => {
     try {
         const { token } = req.query;
@@ -105,6 +118,10 @@ export const ativarConta = async (req, res) => {
     }
 }
 
+/**
+ * Gera e salva um novo token de ativação para contas ainda inativas e
+ * reenvia o e-mail de confirmação ao usuário.
+ */
 export const reenviarAtivacao = async (req, res) => {
     try {
         const { email } = req.body;
@@ -152,6 +169,10 @@ export const reenviarAtivacao = async (req, res) => {
     }
 };
 
+/**
+ * Autentica o usuário verificando credenciais, hash da senha e ativação da
+ * conta, retornando um token JWT com validade de 30 minutos em caso de sucesso.
+ */
 export const login = async (req, res) => {
     try {
         const { email, senha } = req.body;
@@ -190,6 +211,10 @@ export const login = async (req, res) => {
     }
 }
 
+/**
+ * Verifica se o e-mail existe na base, grava um token temporário de
+ * redefinição de senha e envia o link por e-mail ao usuário.
+ */
 export const esqueciSenha = async (req, res) => {
     try {
         const { email } = req.body;
@@ -224,6 +249,10 @@ export const esqueciSenha = async (req, res) => {
     }
 }
 
+/**
+ * Confirma se o token de redefinição de senha é válido e não ultrapassou o
+ * prazo de 10 minutos, retornando o e-mail associado ao token.
+ */
 export const validarToken = async (req, res) => {
     try {
         const { token } = req.query;
@@ -247,6 +276,10 @@ export const validarToken = async (req, res) => {
     }
 }
 
+/**
+ * Valida o token de redefinição e a nova senha, atualiza o hash da senha
+ * no banco e limpa o token utilizado.
+ */
 export const redefinirSenha = async (req, res) => {
     try {
         const { token } = req.query;
@@ -276,6 +309,10 @@ export const redefinirSenha = async (req, res) => {
     }
 }
 
+/**
+ * Atualiza dados do perfil (`nome_completo`, `nome_usuario`, `bio`) e,
+ * opcionalmente, a senha do usuário autenticado, retornando um novo JWT.
+ */
 export const atualizarPerfil = async (req, res) => {
     try {
         const email = req.usuario.email;
@@ -341,6 +378,10 @@ export const atualizarPerfil = async (req, res) => {
     }
 }
 
+/**
+ * Exclui permanentemente a conta do usuário autenticado após confirmar o
+ * nome de usuário e a senha atual.
+ */
 export const excluirConta = async (req, res) => {
     try {
         const email = req.usuario.email;

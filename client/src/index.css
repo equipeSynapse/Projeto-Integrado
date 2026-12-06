@@ -25,8 +25,3 @@ input::-ms-reveal,
 input::-ms-clear {
   display: none;
 }
-
-.periodo-box:focus-within {
-  background-color: #ffffff;
-  border-color: #5B2B82;
-}

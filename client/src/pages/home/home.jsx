@@ -26,6 +26,11 @@ import pattern from "../../assets/illustrations/background.png"
 import { mapLetterColor } from "../../utils/corMoldura";
 import { endOfDay, isAfter, isBefore, startOfDay } from "date-fns";
 
+/**
+ * Renderiza a página inicial do mural com cabeçalho, filtro por busca, período
+ * e categorias, feed de publicações, destaques e modais de autenticação,
+ * perfil e criação de postagens.
+ */
 export default function HomePage() {
     const { busca, dataInicio, dataFim, Header } = useHeader({
         showSearch: true,
@@ -71,6 +76,7 @@ export default function HomePage() {
         }
     }, [isLoginOpen]);
 
+    /** Busca as publicações do serviço e atualiza o estado do feed e destaques. */
     const fetchPublicacoes = async () => {
         try {
             const data = await getPublicacoes();
@@ -140,7 +146,7 @@ export default function HomePage() {
                     </div>
 
                     <section aria-label="Categorias de publicações" className="md:w-[778px] flex flex-col gap-[24px]">
-                        <h2 className="text-[24px] font-semibold font-bricolage"> Explorar categorias de publicações </h2>
+                        <h2 className="text-[24px] font-semibold font-bricolage"> Filtre publicações por categorias </h2>
                         <div className="grid grid-cols-2 md:grid-cols-3 grid-rows-3 md:grid-rows-2 gap-[12px]">
                             {categorias.map((c, i) =>
                                 <CategoriaCard
@@ -157,7 +163,11 @@ export default function HomePage() {
                     </section>
 
                     <section aria-label="Feed de publicações" className="max-w-[778px] flex flex-col gap-[24px]">
-                        <h2 className="text-[24px] font-semibold font-bricolage"> Novidades para você </h2>
+                        <h2 className="text-[24px] font-semibold font-bricolage"> 
+                            {categoriasSelecionadas.length > 0 ? 
+                            `Exibindo: ${categoriasSelecionadas.map((c) => c).join(" + ")}`:
+                            "Novidades para você"} 
+                        </h2>
                         <Feed list={filtradas} />
                     </section>
                 </div>

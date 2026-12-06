@@ -69,6 +69,15 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
   const descricaoRef = useRef(null)
   const menuRef = useRef(null);
 
+  const categoriasColors = {
+    "Avisos Administrativos": {bg: "#FFFCDA", text: "#C6941C"},
+    "Bolsas": {bg: "#E7EEFD", text: "#2A3FA0"},
+    "Estágios": {bg: "#FEE5F2", text: "#C14B8A"},
+    "Eventos": {bg: "#FCEBEC", text: "#8E131F"},
+    "Comunidade": {bg: "#E2FAE9", text: "#277D41"},
+    "Divulgação": {bg: "#F8F0FD", text: "#6C3382"}
+  }
+
   const modelos = {
     "sistema": modeloSistema,
     "design": modeloDesign,
@@ -128,7 +137,9 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
               <div aria-hidden="true" style={{ backgroundColor: mapLetterColor[autor[0].toLowerCase()].bg, color: mapLetterColor[autor[0].toLowerCase()].text }} className={`size-[40px] rounded-[50px] flex items-center justify-center [mask-image:url(assets/Molde.svg)] mask-contain mask-no-repeat`}> {autor[0].toUpperCase()} </div>
               <div tabIndex={0} className="flex flex-col justify-between">
                 <span className="font-medium"> {autor} </span>
-                <span role="text" aria-label={`Publicado ${timestampMsg(new Date(), new Date(criadoEm))}`}> {pubData.categoria.map((c, i) => c + ' · ')} Publicado {timestampMsg(new Date(), new Date(criadoEm))} </span>
+                <span role="text" className="flex" aria-label={`Publicado ${timestampMsg(new Date(), new Date(criadoEm))}`}> 
+                   Publicado {timestampMsg(new Date(), new Date(criadoEm))} 
+                </span>
               </div>
             </div>
 
@@ -165,11 +176,21 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
             </div>
           </div>
 
-          <div className="flex flex-col gap-[24px] w-full">
+          <div className="flex flex-col gap-[16px] w-full">
+            <div className="flex">
+            {pubData.categoria.map((c) => 
+              <span 
+                  className="rounded-full px-[12px] py-[4px] flex justify-center items-center font-medium mr-[8px] text-[12px] w-fit" 
+                  style={{backgroundColor: categoriasColors[c].bg, color: categoriasColors[c].text}}
+              > 
+                  {c} 
+              </span>)
+            } 
+            </div>
             <h2 tabIndex={0} className="font-semibold leading-tight text-[16px] text-black">{pubData.titulo}</h2>
             <p ref={descricaoRef} tabIndex={0} className="font-medium leading-stitch text-[14px] text-[#3c4043] whitespace-pre-wrap">
               {((expandido || pubData.descricao.length < 60) || variant === "completo") ? pubData.descricao : `${pubData.descricao.slice(0, descricao.lastIndexOf(' ', 60))}... `}
-              {(!expandido && variant !== "completo" && (pubData.descricao.length > 60 || pubData.link || pubData.email || pubData.telefone || pubData.anexo)) ? <button className="text-[#6b6b6b] font-medium hover:cursor-pointer" onClick={expandir}> mostrar mais </button> : ''}
+              {(!expandido && variant !== "completo" && (pubData.descricao.length > 60 || pubData.link || pubData.email || pubData.telefone || pubData.anexo)) ? <button className="text-principal font-semibold hover:cursor-pointer" onClick={expandir}> mostrar mais </button> : ''}
             </p>
 
             {(expandido || variant === "completo") && (pubData.link || pubData.email || pubData.telefone) ?
@@ -217,7 +238,7 @@ export function PubliCard({ variant, id, autor, criadoEm, imagem, categoria, tit
           </div>
 
           {expandido && 
-            <button onClick={() => setExpandido(false)} className="text-[#6b6b6b] font-medium hover:cursor-pointer">
+            <button onClick={() => setExpandido(false)} className="text-principal font-semibold hover:cursor-pointer">
               mostrar menos
             </button>
           }

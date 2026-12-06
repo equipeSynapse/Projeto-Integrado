@@ -1,5 +1,11 @@
 import { jwtDecode } from "jwt-decode";
 
+/**
+ * Verifica se há um token JWT válido no `localStorage`, limpa e recarrega
+ * a sessão se estiver expirado ou inválido, e retorna o payload decodificado
+ * (ou `false` quando não há token).
+ */
+
 export default function isUserLoggedIn() {
     const token = localStorage.getItem('token');
     if (!token) return false;

@@ -1,10 +1,14 @@
 import { pool } from "../database/db.js";
 import { enviarAnexo, enviarImagem, removerAnexo, removerImagem, urlAnexo } from "../lib/storage.js";
 import { urlImagem } from "../lib/storage.js";
-import { v4 as uuidv4 } from "uuid";
 import { checarProfanidade } from "../utils/checkProfanity.js";
 import { violaRegraAvisosAdministrativos } from "../utils/perfis.js";
 
+/**
+ * Busca todas as publicações ativas (dentro do prazo de expiração em
+ * `America/Fortaleza`), ordenadas da mais recente para a mais antiga, e
+ * resolve as URLs públicas de imagem e anexo.
+ */
 export const buscarPublicacoes = async (req, res) => {
     try {
         const resultado = await pool.query('SELECT p.*, p.categoria::text[] AS categoria, u.nome_usuario FROM publicacoes p INNER JOIN usuarios u ON p.autor_email = u.email WHERE p.expiracao >= (NOW() AT TIME ZONE \'America/Fortaleza\')::date ORDER BY criado_em DESC')
@@ -25,6 +29,11 @@ export const buscarPublicacoes = async (req, res) => {
     }
 }
 
+/**
+ * Valida dados e regras de negócio, faz upload de imagem/modelo ou anexo,
+ * salva a publicação e gera notificações para usuários que seguem as
+ * categorias selecionadas. Limpa arquivos enviados em caso de falha.
+ */
 export const criarPublicacao = async (req, res) => {
     let imagemData = null
     let anexoData = null
@@ -138,6 +147,10 @@ export const criarPublicacao = async (req, res) => {
     }
 }
 
+/**
+ * Incrementa em 1 o contador de visualizações da publicação identificada
+ * pelo `id` enviado no corpo da requisição.
+ */
 export const incrementarVisualizacao = async (req, res) => {
     try {
         const { id } = req.body;
@@ -153,6 +166,10 @@ export const incrementarVisualizacao = async (req, res) => {
     }
 }
 
+/**
+ * Exclui uma publicação pelo `id` após verificar se ela existe e pertence
+ * ao usuário autenticado.
+ */
 export const deletarPublicacao = async (req, res) => {
     try {
         const { id } = req.params;
@@ -182,6 +199,11 @@ export const deletarPublicacao = async (req, res) => {
     }
 }
 
+/**
+ * Edita os dados de uma publicação pertencente ao usuário autenticado,
+ * validando permissões e regras de categoria, e gerenciando a troca ou
+ * remoção de imagem/modelo e anexo no storage.
+ */
 export const editarPublicacao = async (req, res) => {
     let novaImagemData = null;
     let novoAnexoData = null;

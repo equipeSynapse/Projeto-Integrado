@@ -35,24 +35,18 @@ const MODELOS_MURAL = [
 
 const inputBase = 'bg-white border border-solid font-poppins font-normal leading-none outline-none rounded-[8px] text-[14px] text-[#3c4043] w-full placeholder:text-[#909090]'
 
-<<<<<<< HEAD
-=======
 /**
  * Retorna a classe de borda do campo de acordo com a existência de erro
  * de validação ou foco ativo.
  */
->>>>>>> development
 function borda(erro) {
     return erro ? 'border-[#ea4335]' : 'border-[#e5e5e5] focus:border-[#8d8d8d]'
 }
 
-<<<<<<< HEAD
-=======
 /**
  * Renderiza o modal de criação de publicação com validação de campos obrigatórios,
  * data de expiração, checagem de profanidade, seleção de categorias e envio de mídia/anexo.
  */
->>>>>>> development
 export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
     const [dados, setDados] = useState({ titulo: '', descricao: '', categorias: [], expiracao: '', email: '', telefone: '', link: '', imagem: '' })
     const [tocados, setTocados] = useState({})
@@ -87,13 +81,10 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
         expiracao: erroExpiracao,
     }
 
-<<<<<<< HEAD
-=======
     /**
      * Retorna o erro de validação ou de profanidade de um campo apenas
      * após ele ter sido tocado pelo usuário.
      */
->>>>>>> development
     const erroVisivel = (campo) => {
         if (!tocados[campo]) return null;
         return erros[campo] || errosProfanidade[campo];
@@ -104,9 +95,6 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
 
     closeModal(modalRef, onClickX)
 
-<<<<<<< HEAD
-    const alterar = (campo) => (e) => setDados((prev) => ({ ...prev, [campo]: e.target.value }))
-=======
     /** Atualiza um campo textual do estado `dados` conforme a digitação. */
     const alterar = (campo) => (e) => setDados((prev) => ({ ...prev, [campo]: e.target.value }))
 
@@ -114,7 +102,6 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
      * Marca o campo como tocado ao perder o foco e consulta a API para
      * verificar se há termos inadequados no valor informado.
      */
->>>>>>> development
     const tocar = (campo) => async () => {
         setTocados((prev) => ({ ...prev, [campo]: true }))
 
@@ -128,13 +115,10 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
 
     }
 
-<<<<<<< HEAD
-=======
     /**
      * Adiciona ou remove uma categoria da seleção, limitando a escolha a no
      * máximo duas categorias por publicação.
      */
->>>>>>> development
     function alternarCategoria(c) {
         setDados((prev) => ({
             ...prev,
@@ -143,13 +127,10 @@ export default function PublicacaoForm({ onClickX, onSucess, onErro, ref }) {
         setTocados((prev) => ({ ...prev, categorias: true }))
     }
 
-<<<<<<< HEAD
-=======
     /**
      * Monta o `FormData` com os dados, imagem/modelo selecionado e anexo em PDF,
      * enviando a nova publicação para o backend e disparando callbacks de retorno.
      */
->>>>>>> development
     async function handleSubmit() {
         if (!formValido || enviando) return
         setEnviando(true)

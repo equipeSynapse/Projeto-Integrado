@@ -14,14 +14,11 @@ import pattern from "../../assets/illustrations/background.png";
 import error404 from "../../assets/illustrations/404 error.svg";
 import { mapLetterColor } from "../../utils/corMoldura";
 
-<<<<<<< HEAD
-=======
 /**
  * Renderiza a página de perfil do usuário autenticado com dados da conta,
  * atalhos para edição/exclusão de perfil e criação de postagens, e a listagem
  * filtrada das publicações feitas pelo próprio usuário.
  */
->>>>>>> development
 export default function PerfilPage() {
     const { busca, dataInicio, dataFim, Header } = useHeader({
         showSearch: true,
@@ -36,10 +33,7 @@ export default function PerfilPage() {
 
     const user = isUserLoggedIn();
 
-<<<<<<< HEAD
-=======
     /** Busca as publicações no serviço ao carregar a página para filtrar as do usuário. */
->>>>>>> development
     useEffect(() => {
         const fetchPublicacoes = async () => {
             try {

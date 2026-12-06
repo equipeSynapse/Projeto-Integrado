@@ -19,6 +19,14 @@ import { mapLetterColor } from "../../utils/corMoldura";
 import grafismoBemVindos from "../../assets/illustrations/bem-vindos.png"
 import error404 from "../../assets/illustrations/404 error.svg";
 
+<<<<<<< HEAD
+=======
+/**
+ * Renderiza a página de visualização detalhada de uma publicação específica pelo
+ * `id` da URL, incluindo cabeçalho, perfil/destaques laterais e modais de apoio.
+ */
+
+>>>>>>> development
 export default function PublicacaoPage() {
 
     const { id } = useParams();
@@ -48,6 +56,10 @@ export default function PublicacaoPage() {
         }
     }, [isLoginOpen]);
 
+<<<<<<< HEAD
+=======
+    /** Busca as publicações disponíveis e atualiza a lista usada na página e nos destaques. */
+>>>>>>> development
     useEffect(() => {
         const fetchPublicacoes = async () => {
             try {

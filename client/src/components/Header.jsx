@@ -12,6 +12,11 @@ import mascararData from "../utils/mascararData";
 import validarData from "../utils/validarData";
 import { mapLetterColor } from "../utils/corMoldura";
 
+/**
+ * Hook que gerencia o estado de busca, filtro por período (datas e calendário),
+ * notificações, navegação e modais do cabeçalho, retornando os valores ativos
+ * e o elemento `Header` renderizado.
+ */
 export default function useHeader({ className, showSearch, searchPlaceholder, children, onClickEntre, onClickCadastro }) {
     const navigate = useNavigate();
     const location = useLocation();
@@ -25,6 +30,8 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
     const { dataInicio, setDataInicio, dataFim, setDataFim, ComponenteDate } = useDateRangePicker({ onClickX: () => { setIsCalendarOpen(false) } });
     const [dataInicioTexto, setDataInicioTexto] = useState("");
     const [dataFimTexto, setDataFimTexto] = useState("");
+
+    /** Limpa as datas inicial e final selecionadas e os textos digitados no filtro de período. */
     const limparPeriodo = () => {
         setDataInicio(null);
         setDataFim(null);
@@ -162,8 +169,8 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                         <div className="relative">
                             <div className="flex items-center gap-[20px]">
                                 <div className="relative">
-                                    <button aria-label="Notificações" aria-haspopup="dialog" className="group flex items-center border p-[8px] rounded-[50px] border-[#e5e5e5] gap-[12px] hover:border-black" onClick={() => setIsNotificacoesOpen(true)}>
-                                        <Bell className="size-[14px] stroke-[#909090] group-hover:stroke-black" />
+                                    <button aria-label="Notificações" aria-haspopup="dialog" className="size-[42px] flex justify-center items-center border p-[8px] rounded-[50px] border-[#e5e5e5] gap-[12px] hover:border-principal" onClick={() => setIsNotificacoesOpen(true)}>
+                                        <Bell strokeWidth={2.5} className="size-[18px] stroke-principal" />
                                     </button>
                                     {notificacoes.filter((n) => !n.lida).length > 0 && <div className="absolute size-[20px] text-[10px] text-white top-[-4px] right-[-2px] p-[4px] flex items-center justify-center rounded-[12px] bg-[#FF9524]">
                                         {notificacoes.filter((n) => !n.lida).length}

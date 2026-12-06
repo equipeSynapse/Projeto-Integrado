@@ -4,15 +4,33 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { ptBR } from 'date-fns/locale';
 import { useRef, useState } from 'react';
 
+<<<<<<< HEAD
+=======
+/**
+ * Hook que gerencia o estado de intervalo de datas (início e fim), a navegação
+ * entre meses e a renderização de um seletor duplo de calendário (`ComponenteDate`).
+ */
+>>>>>>> development
 export default function useDateRangePicker({ onClickX }) {
     const [dataAtual, setDataAtual] = useState(new Date())
 
     const [dataInicio, setDataInicio] = useState(null)
     const [dataFim, setDataFim] = useState(null)
 
+<<<<<<< HEAD
     const mesAnterior = () => setDataAtual(prev => addMonths(prev, -1));
     const mesSeguinte = () => setDataAtual(prev => addMonths(prev, 1));
 
+=======
+    /** Avança ou retrocede o mês de referência exibido nos calendários. */
+    const mesAnterior = () => setDataAtual(prev => addMonths(prev, -1));
+    const mesSeguinte = () => setDataAtual(prev => addMonths(prev, 1));
+
+    /**
+     * Define ou ajusta `dataInicio` e `dataFim` ao clicar em um dia, tratando
+     * primeira seleção, datas anteriores ao início, inversão de extremos e limpeza.
+     */
+>>>>>>> development
     const handleSelectDay = (date) => {
         if (!dataInicio) {
             setDataInicio(date);
@@ -36,9 +54,20 @@ export default function useDateRangePicker({ onClickX }) {
         }
     }
 
+<<<<<<< HEAD
     const isSelectedStart = (date) => dataInicio && isSameDay(date, dataInicio)
     const isSelectedEnd = (date) => dataFim && isSameDay(date, dataFim)
 
+=======
+    /** Verifica se `date` é o dia inicial ou final atualmente selecionado. */
+    const isSelectedStart = (date) => dataInicio && isSameDay(date, dataInicio)
+    const isSelectedEnd = (date) => dataFim && isSameDay(date, dataFim)
+
+    /**
+     * Indica se `date` está dentro do intervalo selecionado, excluindo os dias
+     * inicial e final para destacar a faixa intermediária no calendário.
+     */
+>>>>>>> development
     const isInBetween = (date) => {
         if (!dataInicio || !dataFim) return false;
 

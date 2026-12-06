@@ -1,5 +1,10 @@
 import { Search, X } from "lucide-react";
 
+/**
+ * Renderiza um campo de busca estilizado com ícone de lupa à esquerda e botão
+ * de limpar (`X`) exibido quando há texto digitado, delegando alterações e
+ * limpeza aos callbacks recebidos.
+ */
 export function InputSearch({ value, onChange, onClickX, placeholder = "Pesquisar por título ou usuário" }) {
     return (
         <div role="search" className="relative flex items-center w-[400px]">

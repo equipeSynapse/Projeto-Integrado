@@ -1,5 +1,10 @@
 import { Loader2 } from "lucide-react"
 
+/**
+ * Renderiza um botão reutilizável com variantes visuais (`cta`, `text` e `second`),
+ * suporte a estado desabilitado e exibição de spinner com texto de carregamento
+ * durante operações assíncronas.
+ */
 export default function Button({ variant, children, className, onClick, loading, loadingText, disabled, type, ...props }) {
     const variantStyles = {
         cta: 'px-[24px] py-[12px] bg-principal flex justify-center items-center text-[14px] gap-[12px] rounded-[50px] w-fit font-medium font-poppins text-white hover:bg-[#482064] hover:cursor-pointer',

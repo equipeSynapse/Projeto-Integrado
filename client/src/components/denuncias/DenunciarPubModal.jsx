@@ -13,13 +13,10 @@ const MOTIVOS = [
     "Outro motivo",
 ];
 
-<<<<<<< HEAD
-=======
 /**
  * Renderiza o modal de denúncia de uma publicação, permitindo escolher um motivo,
  * adicionar uma descrição opcional e acompanhar o envio ou a confirmação final.
  */
->>>>>>> development
 export default function DenunciarPubModal({ pubId, onClickX }) {
     const [motivo, setMotivo] = useState("");
     const [descricao, setDescricao] = useState("");
@@ -33,13 +30,10 @@ export default function DenunciarPubModal({ pubId, onClickX }) {
     const modalRef = useRef(null);
     closeModal(modalRef, onClickX)
 
-<<<<<<< HEAD
-=======
     /**
      * Valida se um motivo foi selecionado, envia a denúncia para a API e trata
      * o estado de carregamento, sucesso ou conflito (denúncia duplicada).
      */
->>>>>>> development
     async function handleEnviar() {
         setTentouEnviar(true);
         if (!motivo || enviando) return;
@@ -60,13 +54,10 @@ export default function DenunciarPubModal({ pubId, onClickX }) {
         }
     }
 
-<<<<<<< HEAD
-=======
     /**
      * Monta o topo padrão do modal com botão de fechar, ícone circular
      * colorido e título centralizado tanto para o formulário quanto para o envio concluído.
      */
->>>>>>> development
     const cabecalho = (icone, titulo, bgColor) => (
         <>
             <div className="flex justify-end">

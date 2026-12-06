@@ -1,9 +1,5 @@
 import { pool } from "../database/db.js";
 
-/**
- * Associa a categoria informada ao usuário autenticado na tabela
- * `usuarios_categorias`, ignorando conflitos caso já esteja seguida.
- */
 export const seguirCategoria = async(req, res) => {
     try {
         const email = req.usuario.email;
@@ -24,10 +20,8 @@ export const seguirCategoria = async(req, res) => {
     }
 }
 
-/**
- * Remove o vínculo entre o usuário autenticado e a categoria informada,
- * deixando de segui-la no mural.
- */
+
+
 export const desseguirCategoria = async(req, res) => {
     try {
         const email = req.usuario.email;
@@ -48,10 +42,7 @@ export const desseguirCategoria = async(req, res) => {
     }
 }
 
-/**
- * Consulta no banco as categorias seguidas pelo `nome_usuario` informado
- * via query string e retorna a lista correspondente.
- */
+
 export const obterCategoriasSeguidas = async(req, res) => {
     try {
         const { usuario } = req.query;

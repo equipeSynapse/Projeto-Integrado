@@ -6,11 +6,6 @@ const cores = [
     {bg: "#FC97D2 ", text: "#000000"},
 ]
 
-/**
- * Mapeia cada letra do alfabeto (`a`–`z`) para uma combinação de cor de fundo
- * e texto usada nos avatares/molduras baseados na inicial do usuário.
- */
-
 export const mapLetterColor = {
   "a": cores[0],
   "b": cores[1],

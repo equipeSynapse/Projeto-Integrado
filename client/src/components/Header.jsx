@@ -12,11 +12,6 @@ import mascararData from "../utils/mascararData";
 import validarData from "../utils/validarData";
 import { mapLetterColor } from "../utils/corMoldura";
 
-/**
- * Hook que gerencia o estado de busca, filtro por período (datas e calendário),
- * notificações, navegação e modais do cabeçalho, retornando os valores ativos
- * e o elemento `Header` renderizado.
- */
 export default function useHeader({ className, showSearch, searchPlaceholder, children, onClickEntre, onClickCadastro }) {
     const navigate = useNavigate();
     const location = useLocation();
@@ -30,8 +25,6 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
     const { dataInicio, setDataInicio, dataFim, setDataFim, ComponenteDate } = useDateRangePicker({ onClickX: () => { setIsCalendarOpen(false) } });
     const [dataInicioTexto, setDataInicioTexto] = useState("");
     const [dataFimTexto, setDataFimTexto] = useState("");
-
-    /** Limpa as datas inicial e final selecionadas e os textos digitados no filtro de período. */
     const limparPeriodo = () => {
         setDataInicio(null);
         setDataFim(null);
@@ -82,12 +75,12 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                         <div className="flex gap-6">
                             <InputSearch value={busca} placeholder={searchPlaceholder} onClickX={() => setBusca("")} onChange={(e) => { setBusca(e.target.value) }} />
 
-                            <div className="flex items-center gap-2 border border-[#e5e5e5] px-[16px] rounded-[24px]">
+                            <div className="periodo-box bg-[#F0F0F0] flex items-center gap-2 border border-[#e5e5e5] hover:border-principal px-[16px] rounded-[24px]">
                                 <span className="text-principal font-medium"> Período: </span>
 
                                 <div>
                                     <input 
-                                        className="w-[90px] p-[4px]" 
+                                        className="w-[90px] p-[4px] outline-none" 
                                         placeholder="Data inicial"
                                         value={dataInicio ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(dataInicio) : dataInicioTexto? dataInicioTexto : ""}
                                         onChange={(e) => {
@@ -112,7 +105,7 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                                     <span> - </span>
 
                                     <input 
-                                        className="w-[80px] p-[4px] ml-[12px]" 
+                                        className="w-[84px] p-[4px] ml-[8px] outline-none" 
                                         placeholder="Data final"
                                         value={dataFim ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(dataFim) : dataFimTexto? dataFimTexto : ""}
                                         onChange={(e) => {
@@ -169,8 +162,8 @@ export default function useHeader({ className, showSearch, searchPlaceholder, ch
                         <div className="relative">
                             <div className="flex items-center gap-[20px]">
                                 <div className="relative">
-                                    <button aria-label="Notificações" aria-haspopup="dialog" className="size-[42px] flex justify-center items-center border p-[8px] rounded-[50px] border-[#e5e5e5] gap-[12px] hover:border-principal" onClick={() => setIsNotificacoesOpen(true)}>
-                                        <Bell strokeWidth={2.5} className="size-[18px] stroke-principal" />
+                                    <button aria-label="Notificações" aria-haspopup="dialog" className="group flex items-center border p-[8px] rounded-[50px] border-[#e5e5e5] gap-[12px] hover:border-black" onClick={() => setIsNotificacoesOpen(true)}>
+                                        <Bell className="size-[14px] stroke-[#909090] group-hover:stroke-black" />
                                     </button>
                                     {notificacoes.filter((n) => !n.lida).length > 0 && <div className="absolute size-[20px] text-[10px] text-white top-[-4px] right-[-2px] p-[4px] flex items-center justify-center rounded-[12px] bg-[#FF9524]">
                                         {notificacoes.filter((n) => !n.lida).length}

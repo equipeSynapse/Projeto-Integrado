@@ -9,10 +9,6 @@ const EXTENSOES = {
   'image/png': 'png',
 }
 
-/**
- * Garante a existência dos buckets públicos de imagens e anexos no Supabase
- * Storage, ignorando erros caso já tenham sido criados anteriormente.
- */
 export async function criarBuckets() {
   const buckets = ['publicacoes_imgs', 'publicacoes_anexos']
 
@@ -25,10 +21,6 @@ export async function criarBuckets() {
   }
 }
 
-/**
- * Valida o mimetype (JPEG ou PNG), faz upload da imagem para o bucket no
- * Supabase Storage com nome único e retorna os metadados do arquivo.
- */
 export async function enviarImagem(file) {
   const ext = EXTENSOES[file.mimetype]
   if (!ext) throw new Error('Tipo de arquivo não permitido')
@@ -48,10 +40,6 @@ export async function enviarImagem(file) {
   }
 }
 
-/**
- * Valida se o arquivo é PDF, faz o upload para o bucket de anexos no
- * Supabase Storage com identificador único e retorna seus metadados.
- */
 export async function enviarAnexo(file) {
   if (file.mimetype !== 'application/pdf') {
     throw new Error('Tipo de arquivo não permitido')
@@ -73,10 +61,6 @@ export async function enviarAnexo(file) {
   }
 }
 
-/**
- * Retorna os dados de modelo pré-definido sem consultar o Storage ou anexa
- * a `url` pública da imagem armazenada no Supabase a partir de `imagem.path`.
- */
 export function urlImagem(imagem) {
   if (!imagem) return null
 
@@ -92,10 +76,6 @@ export function urlImagem(imagem) {
   return { ...imagem, url: data.publicUrl }
 }
 
-/**
- * Retorna os dados do anexo acrescidos da `url` pública correspondente no
- * bucket de anexos do Supabase Storage, ou `null` se não houver `path`.
- */
 export function urlAnexo(anexo) {
   if (!anexo?.path) return null
 
@@ -106,12 +86,10 @@ export function urlAnexo(anexo) {
   return { ...anexo, url: data.publicUrl }
 }
 
-/** Remove do bucket de imagens no Supabase Storage o arquivo indicado por `path`. */
 export async function removerImagem(path) {
   if (path) await supabase.storage.from(BUCKET_IMAGENS).remove([path])
 }
 
-/** Remove do bucket de anexos no Supabase Storage o arquivo indicado por `path`. */
 export async function removerAnexo(path) {
   if (path) await supabase.storage.from(BUCKET_ANEXOS).remove([path])
 }

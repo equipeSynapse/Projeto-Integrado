@@ -1,4 +1,6 @@
 import closeIcon from '../assets/icons/close.svg'
+import checkMetIcon from "../assets/icons/check-met.svg";
+import checkUnmetIcon from "../assets/icons/check-unmet.svg";
 import { Check, ChevronLeft, X } from 'lucide-react';
 import { useRef, useState } from 'react'
 import { InputField } from './InputField'
@@ -9,10 +11,6 @@ import Button from './Button';
 import capa from "../assets/illustrations/Capa.svg"
 import { mapLetterColor } from '../utils/corMoldura';
 
-/**
- * Renderiza o modal de gerenciamento de perfil com abas para editar dados
- * da conta (nome, usuário, bio e exclusão) ou alterar a senha na aba de segurança.
- */
 export function EditProfileForm({ onClickX, onClickApagarConta }) {
     const modalRef = useRef(null)
     closeModal(modalRef, onClickX)
@@ -36,7 +34,6 @@ export function EditProfileForm({ onClickX, onClickApagarConta }) {
     const isInputsEmpty = labelTab === "Conta" ? !(formData.nomeCompleto && formData.nomeUsuario) :
         (!formData.senhaAtual || !formData.senhaNova || !formData.confirmarSenhaNova)
 
-    /** Atualiza um campo de `formData` e limpa eventuais erros associados a ele. */
     function handleChange(field) {
         return (event) => {
             setFormData((prev) => ({ ...prev, [field]: event.target.value }));
@@ -44,10 +41,6 @@ export function EditProfileForm({ onClickX, onClickApagarConta }) {
         };
     }
 
-    /**
-     * Envia os dados da aba ativa (`Conta` ou `Segurança`) para a API de perfil,
-     * recarrega a página em caso de sucesso e exibe mensagem de erro se falhar.
-     */
     async function handleSubmit(e) {
         e.preventDefault();
         console.log(1)
@@ -84,10 +77,6 @@ export function EditProfileForm({ onClickX, onClickApagarConta }) {
         }
     }
 
-    /**
-     * Verifica os critérios obrigatórios da nova senha (tamanho mínimo, caixa alta/baixa,
-     * caracteres especiais e números) e retorna o status de cada requisito.
-     */
     function getPasswordRequirements(senha) {
         return [
             { label: "Mínimo de 08 caracteres", met: senha.length >= 8 },

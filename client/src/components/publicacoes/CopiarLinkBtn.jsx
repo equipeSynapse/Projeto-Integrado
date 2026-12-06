@@ -2,10 +2,6 @@ import { useEffect, useState } from "react";
 import Button from "../Button";
 import { CircleCheck, Copy } from "lucide-react";
 
-/**
- * Renderiza um botão que dispara a cópia de um link e alterna temporariamente
- * entre os estados visuais de "Copiar Link" e "Link Copiado!" por 5 segundos.
- */
 export default function CopiarLinkBtn({ onClick }) {
     const [btnClicado, setBtnClicado] = useState(false);
 

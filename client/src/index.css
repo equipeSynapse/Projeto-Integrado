@@ -28,4 +28,5 @@ input::-ms-clear {
 
 .periodo-box:focus-within {
   background-color: #ffffff;
+  border-color: #5B2B82;
 }
